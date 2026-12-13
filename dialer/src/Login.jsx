@@ -233,8 +233,8 @@ function Wordmark() {
         <img src="/logo.png" alt="" className="lg-mark-img" width="48" height="48" />
       </span>
       <span className="lg-mark-name" aria-label="NovaDialer">
-        <PopChars text="Call" start={0} step={34} />
-        <span className="lg-mark-ship"><PopChars text="Ship" start={0} step={34} offset={4} /></span>
+        <PopChars text="Nova" start={0} step={34} />
+        <span className="lg-mark-ship"><PopChars text="Dialer" start={0} step={34} offset={4} /></span>
       </span>
     </span>
   );

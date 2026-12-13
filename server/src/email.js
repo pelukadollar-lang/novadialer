@@ -45,7 +45,7 @@ async function sendPasswordResetEmail(to, resetToken, userName = '') {
 <head><meta charset="utf-8"><title>Restablecer contraseña</title></head>
 <body style="font-family: system-ui, sans-serif; line-height: 1.5; color: #1f2937; max-width: 520px; margin: 0 auto; padding: 24px;">
   <div style="margin-bottom: 24px;">
-    <strong style="color: #CE1126;">Call</strong><strong style="color: #1e3a5f;">Ship</strong>
+    <strong style="color: #CE1126;">Nova</strong><strong style="color: #1e3a5f;">Dialer</strong>
   </div>
   <h2 style="color: #111; font-size: 1.25rem;">Restablecer contraseña</h2>
   <p>${userName ? `Hola, ${userName}.` : 'Hola.'}</p>
@@ -86,7 +86,7 @@ async function sendLowBalanceAlert(to, userName, currentBalance, threshold) {
 <head><meta charset="utf-8"><title>Saldo bajo</title></head>
 <body style="font-family: system-ui, sans-serif; line-height: 1.5; color: #1f2937; max-width: 520px; margin: 0 auto; padding: 24px;">
   <div style="margin-bottom: 24px;">
-    <strong style="color: #CE1126;">Call</strong><strong style="color: #1e3a5f;">Ship</strong>
+    <strong style="color: #CE1126;">Nova</strong><strong style="color: #1e3a5f;">Dialer</strong>
   </div>
   <h2 style="color: #b91c1c; font-size: 1.25rem;">⚠️ Saldo bajo — acción requerida</h2>
   <p>${userName ? `Hola, <strong>${userName}</strong>.` : 'Hola.'}</p>
