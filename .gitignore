@@ -1,0 +1,77 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.db
+server/public/
+# dialer/dist se commitea pre-buildeado (Railway no tiene RAM para buildear Vite en Docker)
+.DS_Store
+
+# Archivos de contexto IA — no subir al repo
+CLAUDE.md
+HANDOFF-CLAUDE.md
+CLAUDE.*.md
+
+# Archivos de servidor que no pertenecen en dialer/src/
+dialer/src/index.js
+dialer/src/tools.js
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage
+coverage
+*.lcov
+.nyc_output
+
+# Dependency directories
+jspm_packages/
+web_modules/
+
+# Build / cache
+*.tsbuildinfo
+.npm
+.eslintcache
+.stylelintcache
+.node_repl_history
+*.tgz
+.yarn-integrity
+.cache
+.parcel-cache
+.next
+out
+.nuxt
+.vuepress/dist
+.vitepress/dist
+**/.vitepress/dist
+**/.vitepress/cache
+.docusaurus
+.serverless/
+.fusebox/
+.dynamodb/
+.firebase/
+.tern-port
+.vscode-test
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+
+.claude/
+.playwright-mcp/

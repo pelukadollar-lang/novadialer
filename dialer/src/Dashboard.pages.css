@@ -1,0 +1,79 @@
+/* ══════════════════════════════════════════
+   PÁGINAS INTERNAS — Billing, admin, reseller, herramientas, OTP.
+   Mismo lenguaje sobrio: superficies neutras, naranja como único acento.
+   Se carga la última (main.jsx).
+══════════════════════════════════════════ */
+
+/* ── Billing / TopUp ── */
+.cs-topup-wrap { max-width: 680px; margin-top: 8px; }
+.cs-topup-card {
+  border: 1px solid var(--d-line);
+  border-radius: 14px;
+  background: var(--d-surface);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+}
+.cs-topup-head { padding: 26px 26px 12px; }
+.cs-topup-head .coin {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  border-color: rgba(249, 115, 22, 0.4);
+  background: rgba(249, 115, 22, 0.1);
+  color: var(--d-accent);
+  font-weight: 700;
+}
+.cs-topup-head h3 { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; }
+.cs-topup-head p { color: var(--d-ink-2); font-size: 14px; }
+.cs-topup-body { padding: 16px 26px 26px; }
+.cs-topup-amount {
+  border: 1px solid var(--d-line-strong);
+  border-radius: var(--d-radius);
+  background: var(--d-ground);
+  transition: border-color 150ms var(--d-ease-out), box-shadow 150ms var(--d-ease-out);
+}
+.cs-topup-amount:focus-within { border-color: var(--d-accent); box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.18); }
+.cs-topup-amount .sym {
+  border-color: rgba(249, 115, 22, 0.4);
+  background: rgba(249, 115, 22, 0.1);
+  color: var(--d-accent);
+}
+.cs-topup-summary {
+  border: 1px solid var(--d-line);
+  border-radius: var(--d-radius);
+  background: var(--d-ground);
+}
+.cs-topup-summary .row { border-bottom-color: var(--d-line); color: var(--d-ink-2); font-variant-numeric: tabular-nums; }
+.cs-topup-summary .row strong { color: var(--d-ink); }
+
+/* ── Estilos en línea heredados: se acercan al sistema sin tocar cada bloque ── */
+/* Avisos amarillos/ámbar → borde naranja neutro */
+.cs-main [style*="rgba(251,146,60"],
+.cs-main [style*="rgba(251, 146, 60"],
+.cs-main [style*="rgba(251,191,36"],
+.cs-main [style*="rgba(251, 191, 36"] { border-color: rgba(249, 115, 22, 0.35) !important; }
+/* Fondos de degradado azul/vino heredados → superficie neutra */
+.cs-main [style*="linear-gradient(135deg,#7c2d12"],
+.cs-main [style*="linear-gradient(135deg, #7c2d12"] { background: #1a1109 !important; }
+/* Enlaces y textos con acento: naranja suave */
+.cs-main a { color: var(--d-accent-soft); }
+.cs-main a:hover { color: var(--d-accent); }
+
+/* Botones nativos dentro del contenido que no usan .cs-btn */
+.cs-main select.cs-field { cursor: pointer; }
+.cs-main code, .cs-main pre {
+  border-radius: 6px;
+  background: var(--d-ground);
+  color: var(--d-accent-soft);
+}
+.cs-main hr { border: 0; border-top: 1px solid var(--d-line); }
+
+/* Barra de progreso / selects / checkboxes con el acento del panel */
+.cs-main input[type="checkbox"], .cs-main input[type="radio"], .cs-main input[type="range"] { accent-color: var(--d-accent); }
+
+/* Cabecera propia del dashboard de reseller, alineada con el resto */
+.cs-main > section > div:first-child > h2 {
+  font-size: clamp(30px, 4vw, 46px);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+}

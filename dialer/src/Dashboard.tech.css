@@ -1,0 +1,196 @@
+/* ══════════════════════════════════════════
+   PANEL — capa final, sobria: naranja como único acento.
+   Verde/rojo solo con significado (en vivo, ok, error).
+   Se carga la última (main.jsx) y sobrescribe a Dashboard.css / .motion.css.
+══════════════════════════════════════════ */
+
+/* Barras de scroll oscuras */
+:root:has(.cs-panel-with-bg) { color-scheme: dark; }
+.cs-panel-with-bg, .cs-sidebar { scrollbar-width: thin; scrollbar-color: #3a3a3a transparent; }
+
+/* ── Fondo: cuadrícula tenue + una luz naranja ── */
+.cs-shell::before {
+  background:
+    radial-gradient(40% 34% at 82% 6%, rgba(249, 115, 22, 0.13), transparent 70%),
+    radial-gradient(34% 30% at 8% 96%, rgba(249, 115, 22, 0.06), transparent 70%);
+}
+.cs-shell::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(75% 65% at 62% 14%, #000 0%, transparent 78%);
+  mask-image: radial-gradient(75% 65% at 62% 14%, #000 0%, transparent 78%);
+}
+
+/* ── Sidebar ── */
+.cs-sidebar {
+  background:
+    radial-gradient(120% 34% at 0% 0%, rgba(249, 115, 22, 0.10), transparent 70%),
+    var(--d-ground);
+}
+.cs-sidebar::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: -1px;
+  width: 1px;
+  height: 140px;
+  background: linear-gradient(transparent, var(--d-accent), transparent);
+  animation: tScan 7s linear infinite;
+  pointer-events: none;
+}
+@keyframes tScan {
+  from { transform: translateY(-140px); }
+  to   { transform: translateY(100vh); }
+}
+.cs-nav a { --c: var(--d-accent); }
+.cs-nav a svg { color: var(--d-ink-3); }
+.cs-nav a:hover { background: var(--d-surface); }
+.cs-nav a:hover svg { color: var(--d-accent); filter: none; }
+.cs-nav a.cs-active {
+  background: linear-gradient(90deg, rgba(249, 115, 22, 0.16), rgba(249, 115, 22, 0.03));
+  box-shadow: inset 0 0 0 1px rgba(249, 115, 22, 0.28);
+}
+.cs-nav a.cs-active::before { background: var(--d-accent); box-shadow: 0 0 10px rgba(249, 115, 22, 0.7); }
+.cs-nav a.cs-active svg { color: var(--d-accent); filter: none; }
+.cs-nav a.cs-active .cs-badge { border-color: rgba(249, 115, 22, 0.5); color: var(--d-accent-soft) !important; }
+.cs-logo-img { box-shadow: 0 0 18px rgba(249, 115, 22, 0.35); }
+.cs-brand-title .cs-brand-azul { text-shadow: 1px 1px 0 #9a3f0b, 2px 2px 0 #6d2b07; }
+
+/* ── Topbar ── */
+.cs-only-chase-money-topbar {
+  background: none;
+  -webkit-text-fill-color: var(--d-accent-soft);
+  color: var(--d-accent-soft);
+  border-color: rgba(249, 115, 22, 0.35);
+  box-shadow: none;
+  animation: none;
+}
+.cs-live-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid rgba(74, 222, 128, 0.3);
+  border-radius: 999px;
+  background: rgba(74, 222, 128, 0.06);
+  color: var(--d-ok);
+  font-size: 13px;
+  font-weight: 600;
+}
+.cs-live-dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--d-ok); }
+.cs-live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--d-ok);
+  animation: tPing 1.8s var(--d-ease-out) infinite;
+}
+@keyframes tPing { 0% { transform: scale(1); opacity: 0.7; } 100% { transform: scale(3); opacity: 0; } }
+.cs-account-avatar { background: var(--d-accent); color: var(--d-on-accent); box-shadow: none; }
+
+/* ── Título: blanco, con el nombre de usuario como único acento ── */
+.cs-page-title .fx-chi { color: var(--d-ink); text-shadow: none; }
+.cs-page-title .fx-chi.is-accent { color: var(--d-accent); }
+
+/* ── KPIs: superficie neutra, icono naranja, línea superior de luz ── */
+.cs-kpi,
+.cs-kpi.cs-kpi-color,
+.cs-kpi.cs-kpi-color.cs-kpi-usa-flag {
+  border-color: var(--d-line);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 40%),
+    var(--d-surface);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+.cs-kpi.cs-kpi-color:hover,
+.cs-kpi.cs-kpi-color.cs-kpi-usa-flag:hover {
+  border-color: rgba(249, 115, 22, 0.55);
+  background:
+    linear-gradient(180deg, rgba(249, 115, 22, 0.07), transparent 50%),
+    var(--d-surface);
+}
+/* Línea de luz en el borde superior */
+.cs-kpi.cs-kpi-color::before,
+.cs-kpi.cs-kpi-color.cs-kpi-usa-flag::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 18px;
+  right: 18px;
+  height: 1px;
+  z-index: 1;
+  padding: 0;
+  inset-block-end: auto;
+  border-radius: 0;
+  background: linear-gradient(90deg, transparent, rgba(249, 115, 22, 0.8), transparent);
+  -webkit-mask: none;
+  mask: none;
+  animation: none;
+  opacity: 0.55;
+  transition: opacity 200ms var(--d-ease-out);
+}
+.cs-kpi.cs-kpi-color:hover::before { opacity: 1; }
+.cs-kpi.is-tilting { box-shadow: 0 22px 44px rgba(0, 0, 0, 0.55), 0 0 30px rgba(249, 115, 22, 0.16); }
+.cs-kpi.cs-kpi-color::after,
+.cs-kpi.cs-kpi-color.cs-kpi-usa-flag::after {
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(249, 115, 22, 0.14), transparent 65%);
+}
+.cs-kpi-icon,
+.cs-kpi.cs-kpi-usa-flag .cs-kpi-icon {
+  border-color: rgba(249, 115, 22, 0.35);
+  background: rgba(249, 115, 22, 0.09);
+  color: var(--d-accent);
+  box-shadow: none;
+}
+.cs-kpi:hover .cs-kpi-icon { border-color: var(--d-accent); }
+.cs-kpi .label,
+.cs-kpi.cs-kpi-usa-flag .label { color: var(--d-ink-2); }
+.cs-kpi .value,
+.cs-kpi.cs-kpi-usa-flag .value { color: var(--d-ink); text-shadow: none; }
+.cs-kpis-5 > .cs-kpi:last-child .value { color: var(--d-accent-soft); }
+
+/* ── Botones ── */
+.cs-btn-primary {
+  background: var(--d-accent);
+  border-color: var(--d-accent);
+  color: var(--d-on-accent);
+  box-shadow: 0 0 20px rgba(249, 115, 22, 0.25);
+}
+.cs-btn-primary:hover { background: var(--d-accent-hover); border-color: var(--d-accent-hover); box-shadow: 0 0 26px rgba(249, 115, 22, 0.38); }
+.cs-btn:hover { border-color: var(--d-accent); box-shadow: none; }
+.cs-link-btn:hover { border-color: var(--d-accent); color: var(--d-accent-soft); }
+/* Rojo solo para acciones destructivas / alertas reales */
+.cs-btn-primary.cs-btn-red { border-color: #b91c1c; background: #dc2626; color: #fff; box-shadow: none; }
+
+/* ── Tarjetas, tablas, campos ── */
+.cs-card:hover { border-color: var(--d-line-strong); box-shadow: none; }
+.cs-card h3 { background: none; -webkit-text-fill-color: currentColor; color: var(--d-ink); }
+.cs-table th { color: var(--d-ink-3); border-bottom-color: var(--d-line); }
+.cs-table tbody tr:hover td { background: var(--d-surface-2); }
+.cs-field:focus { border-color: var(--d-accent); box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.18); }
+
+/* ── Aviso de recarga ── */
+.cs-deadline {
+  border-color: rgba(249, 115, 22, 0.45);
+  background: #1a1109;
+  animation: dRise 560ms var(--d-ease-out) backwards;
+}
+.cs-deadline.is-expired { border-color: #7f1d1d; background: #1f0b0b; }
+.cs-deadline-clock { text-shadow: none; color: var(--d-accent-soft); }
+.cs-deadline.is-expired .cs-deadline-clock { color: #ef4444; }
+
+/* ── Movimiento reducido ── */
+@media (prefers-reduced-motion: reduce) {
+  .cs-sidebar::after, .cs-live-dot::after { animation: none !important; }
+}
+@media (max-width: 820px) {
+  .cs-sidebar::after { display: none; }
+}

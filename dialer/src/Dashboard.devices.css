@@ -1,0 +1,141 @@
+/* ══════════════════════════════════════════
+   DISPOSITIVOS SIP — tabla, tarjeta de conexión, interruptor y modal
+   (paleta sobria: naranja como único acento; verde/rojo solo semánticos)
+══════════════════════════════════════════ */
+
+.cs-devices { margin-top: 16px; padding: 22px; }
+
+/* ── Tarjeta: datos para MicroSIP ── */
+.cs-dev-connect {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px 24px;
+  align-items: center;
+  margin: 16px 0 6px;
+  padding: 16px 18px;
+  border: 1px solid var(--d-line-strong);
+  border-left: 3px solid var(--d-accent);
+  border-radius: 12px;
+  background: linear-gradient(90deg, rgba(249, 115, 22, 0.08), var(--d-ground) 60%);
+}
+.cs-dev-connect > div { display: grid; gap: 2px; }
+.cs-dev-connect-label { color: var(--d-ink-3); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
+.cs-dev-connect-host { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; word-break: break-all; }
+.cs-dev-connect p { margin: 0; color: var(--d-ink-2, var(--d-ink-3)); font-size: 13px; line-height: 1.5; }
+.cs-dev-connect em { font-style: normal; color: var(--d-ink); font-weight: 600; }
+
+/* ── Barra de acciones ── */
+.cs-dev-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin: 16px 0 12px; }
+.cs-dev-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cs-dev-search { width: 240px; }
+.cs-btn-danger { border-color: rgba(220, 38, 38, 0.45); color: #fca5a5; }
+.cs-btn-danger:hover:not(:disabled) { background: rgba(220, 38, 38, 0.12); border-color: rgba(220, 38, 38, 0.7); }
+.cs-btn-danger:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ── Tabla ── */
+.cs-dev-tablewrap { overflow-x: auto; border: 1px solid var(--d-line); border-radius: 12px; }
+.cs-dev-table { margin: 0; }
+.cs-dev-table th { white-space: nowrap; }
+.cs-dev-table tbody tr { transition: background 140ms; }
+.cs-dev-table tbody tr:hover { background: var(--d-surface-2); }
+.cs-dev-table tr.is-off td:not(:last-child):not(.cs-dev-check) { opacity: 0.5; }
+.cs-dev-check { width: 38px; }
+.cs-dev-mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+.cs-dev-date { color: var(--d-ink-3); font-size: 12px; white-space: nowrap; }
+.cs-dev-user {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--d-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 140ms, color 140ms;
+}
+.cs-dev-user:hover { color: var(--d-accent-soft); text-decoration-color: currentColor; }
+.cs-dev-copy {
+  margin-left: 8px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--d-ink-3);
+  font-size: 14px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 140ms, color 140ms;
+}
+.cs-dev-table tr:hover .cs-dev-copy, .cs-dev-copy:focus-visible { opacity: 1; }
+.cs-dev-copy:hover { color: var(--d-accent-soft); }
+
+.cs-dev-empty { display: grid; justify-items: center; gap: 8px; padding: 44px 16px; text-align: center; }
+.cs-dev-empty strong { font-size: 17px; }
+.cs-dev-empty span { color: var(--d-ink-3); font-size: 14px; max-width: 360px; }
+.cs-dev-empty .cs-btn { margin-top: 8px; }
+
+/* ── Interruptor (naranja, sin rojo de bandera) ── */
+.cs-switch {
+  display: inline-flex;
+  align-items: center;
+  width: 44px;
+  height: 24px;
+  padding: 2px;
+  border: 1px solid var(--d-line-strong);
+  border-radius: 999px;
+  background: var(--d-surface-2);
+  cursor: pointer;
+  transition: background 200ms, border-color 200ms, box-shadow 200ms;
+}
+.cs-switch-knob {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--d-ink-3);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), background 200ms;
+}
+.cs-switch.is-on { background: rgba(249, 115, 22, 0.25); border-color: var(--d-accent); box-shadow: 0 0 12px rgba(249, 115, 22, 0.25); }
+.cs-switch.is-on .cs-switch-knob { background: var(--d-accent); transform: translateX(20px); }
+.cs-switch:focus-visible { outline: 2px solid var(--d-accent-soft); outline-offset: 2px; }
+
+/* ── Modal ── */
+.cs-modal-back { position: fixed; inset: 0; z-index: 90; background: rgba(0, 0, 0, 0.62); backdrop-filter: blur(4px); animation: cFade 200ms ease-out; }
+.cs-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 91;
+  width: min(820px, 94vw);
+  max-height: 90vh;
+  overflow: auto;
+  border: 1px solid var(--d-line-strong);
+  border-radius: 16px;
+  background: var(--d-surface);
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.75);
+  transform: translate(-50%, -50%);
+  animation: devModalIn 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes devModalIn { from { opacity: 0; transform: translate(-50%, calc(-50% + 18px)) scale(0.97); } to { opacity: 1; transform: translate(-50%, -50%); } }
+.cs-modal-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--d-line); }
+.cs-modal-head h4 { margin: 0; font-size: 17px; font-weight: 700; }
+.cs-modal-x { border: 0; background: transparent; color: var(--d-ink-3); font-size: 26px; line-height: 1; cursor: pointer; }
+.cs-modal-x:hover { color: var(--d-ink); }
+.cs-modal-foot { display: flex; justify-content: center; align-items: center; gap: 16px; padding: 16px 20px; border-top: 1px solid var(--d-line); }
+
+.cs-dev-modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 20px; }
+.cs-dev-panel { display: grid; align-content: start; gap: 12px; padding: 16px; border: 1px solid var(--d-line); border-radius: 12px; background: var(--d-ground); }
+.cs-dev-panel-title { font-weight: 700; font-size: 14px; }
+.cs-dev-field { display: grid; gap: 5px; }
+.cs-dev-field > span { color: var(--d-ink-3); font-size: 12px; }
+.cs-dev-field > small { color: var(--d-ink-3); font-size: 11px; line-height: 1.4; }
+
+@media (max-width: 760px) {
+  .cs-dev-connect { grid-template-columns: 1fr; }
+  .cs-dev-modal-grid { grid-template-columns: 1fr; }
+  .cs-dev-search { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-modal, .cs-modal-back { animation: none; }
+  .cs-switch, .cs-switch-knob { transition: none; }
+}

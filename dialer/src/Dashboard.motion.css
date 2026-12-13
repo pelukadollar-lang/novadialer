@@ -1,0 +1,229 @@
+/* ══════════════════════════════════════════
+   PANEL — vida: tipografía 3D, entradas, tilt, ambiente.
+   Va después de Dashboard.css y reutiliza sus variables --d-*.
+══════════════════════════════════════════ */
+
+/* ── Letras 3D (PopChars) ── */
+.fx-pop { display: inline-block; perspective: 500px; transform-style: preserve-3d; }
+.fx-space { display: inline-block; width: 0.28em; }
+.fx-ch { display: inline-block; transform-style: preserve-3d; animation: dPopSm 760ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.fx-chi { display: inline-block; transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+@media (hover: hover) {
+  .fx-ch:hover .fx-chi { transform: translateZ(60px) translateY(-0.06em) rotateX(12deg); transition-duration: 200ms; }
+}
+@keyframes dPopSm {
+  0%   { opacity: 0; transform: translate3d(0, 0.3em, -320px) rotateX(-75deg); filter: blur(4px); }
+  60%  { opacity: 1; filter: blur(0); }
+  75%  { transform: translate3d(0, -0.04em, 30px) rotateX(8deg); }
+  100% { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes dRise {
+  from { opacity: 0; transform: perspective(900px) translate3d(0, 22px, -60px) rotateX(-6deg); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes dSlide {
+  from { opacity: 0; transform: translateX(-14px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes dPopCard {
+  from { opacity: 0; transform: perspective(900px) translate3d(0, 26px, -220px) rotateX(-32deg); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ── Marca: logo con ondas y vibración de teléfono ── */
+.cs-logo { position: relative; overflow: visible; }
+.cs-logo-img {
+  position: relative;
+  z-index: 1;
+  border-radius: 10px;
+  transform-origin: 50% 60%;
+  animation: dRing 4.8s ease-in-out 1.4s infinite;
+}
+.cs-logo::before,
+.cs-logo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--d-accent);
+  border-radius: 10px;
+  opacity: 0;
+  animation: dRipple 2.4s var(--d-ease-out) infinite;
+}
+.cs-logo::after { animation-delay: 1.2s; }
+@keyframes dRipple { 0% { transform: scale(1); opacity: 0.7; } 100% { transform: scale(1.7); opacity: 0; } }
+@keyframes dRing {
+  0%, 22%, 100% { transform: rotate(0); }
+  2%, 6%, 14%, 18% { transform: rotate(-9deg); }
+  4%, 8%, 16%, 20% { transform: rotate(9deg); }
+  10%, 12% { transform: rotate(0); }
+}
+.cs-brand-title .fx-pop { perspective: 400px; }
+.cs-brand-title .fx-chi { transition-duration: 200ms; }
+
+/* ── Nav: entrada escalonada + icono que gira en 3D ── */
+.cs-nav a { perspective: 600px; animation: dSlide 480ms var(--d-ease-out) backwards; }
+.cs-nav a:nth-child(1)  { animation-delay: 120ms; }
+.cs-nav a:nth-child(2)  { animation-delay: 160ms; }
+.cs-nav a:nth-child(3)  { animation-delay: 200ms; }
+.cs-nav a:nth-child(4)  { animation-delay: 240ms; }
+.cs-nav a:nth-child(5)  { animation-delay: 280ms; }
+.cs-nav a:nth-child(6)  { animation-delay: 320ms; }
+.cs-nav a:nth-child(7)  { animation-delay: 360ms; }
+.cs-nav a:nth-child(8)  { animation-delay: 400ms; }
+.cs-nav a:nth-child(9)  { animation-delay: 440ms; }
+.cs-nav a:nth-child(n+10) { animation-delay: 480ms; }
+.cs-nav a svg { transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms; }
+@media (hover: hover) {
+  .cs-nav a:hover svg { transform: rotateY(360deg) scale(1.12); color: var(--d-accent); }
+}
+.cs-nav a.cs-active::before { animation: dBar 420ms var(--d-ease-out) backwards; }
+@keyframes dBar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+/* ── Ambiente: luz naranja que deriva despacio detrás del contenido ── */
+.cs-shell::before {
+  content: "";
+  position: fixed;
+  inset: -25%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 36% at 78% 12%, rgba(249, 115, 22, 0.13), transparent 70%),
+    radial-gradient(36% 34% at 20% 88%, rgba(249, 115, 22, 0.08), transparent 70%);
+  animation: dAurora 26s ease-in-out infinite alternate;
+}
+@keyframes dAurora {
+  from { transform: translate3d(-3%, -2%, 0) scale(1); }
+  to   { transform: translate3d(4%, 3%, 0) scale(1.08); }
+}
+
+/* ── Cabecera de página ── */
+.cs-page-head { margin: 28px 0 4px; }
+.cs-page-title {
+  margin: 0;
+  font-size: clamp(34px, 4.6vw, 56px);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  color: var(--d-ink);
+  overflow-wrap: anywhere;
+}
+.cs-page-title .fx-pop { perspective: 700px; }
+.cs-page-sub {
+  margin: 10px 0 0;
+  font-size: 16px;
+  color: var(--d-ink-2);
+  animation: dRise 600ms var(--d-ease-out) 380ms backwards;
+}
+
+/* ── Entrada de secciones al cambiar de pestaña ── */
+.cs-main > section,
+.cs-main > .cs-card,
+.cs-main > .cs-grid,
+.cs-main > .cs-split { animation: dRise 560ms var(--d-ease-out) 120ms backwards; }
+
+/* ── KPIs: entrada en 3D + inclinación con el mouse ── */
+.cs-kpi,
+.cs-kpi.cs-kpi-color,
+.cs-kpi.cs-kpi-color.cs-kpi-usa-flag {
+  position: relative;
+  overflow: visible;
+  /* perspectiva propia: en el contenedor desplazaría el contenido de las tarjetas laterales */
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 520ms var(--d-ease-out), border-color 150ms var(--d-ease-out), background-color 150ms var(--d-ease-out);
+  animation: dPopCard 760ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.cs-kpis > .cs-kpi:nth-child(1), .cs-kpi-grid > .cs-kpi:nth-child(1) { animation-delay: 160ms; }
+.cs-kpis > .cs-kpi:nth-child(2), .cs-kpi-grid > .cs-kpi:nth-child(2) { animation-delay: 240ms; }
+.cs-kpis > .cs-kpi:nth-child(3), .cs-kpi-grid > .cs-kpi:nth-child(3) { animation-delay: 320ms; }
+.cs-kpis > .cs-kpi:nth-child(4), .cs-kpi-grid > .cs-kpi:nth-child(4) { animation-delay: 400ms; }
+.cs-kpis > .cs-kpi:nth-child(5), .cs-kpi-grid > .cs-kpi:nth-child(5) { animation-delay: 480ms; }
+.cs-kpi.is-tilting,
+.cs-kpi.cs-kpi-color.is-tilting { transition-duration: 90ms, 150ms, 150ms; }
+/* Brillo que sigue al cursor */
+.cs-kpi.cs-kpi-color::after,
+.cs-kpi.cs-kpi-color.cs-kpi-usa-flag::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgba(249, 115, 22, 0.2), transparent 65%);
+  filter: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms var(--d-ease-out);
+}
+.cs-kpi.is-tilting::after { opacity: 1; }
+.cs-kpi.is-tilting { border-color: var(--d-accent); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(249, 115, 22, 0.25); }
+/* Profundidad: el contenido flota sobre la tarjeta */
+.cs-kpi-inner,
+.cs-kpi.cs-kpi-color > .cs-kpi-top,
+.cs-kpi.cs-kpi-color > .value,
+.cs-kpi.cs-kpi-color > .hint { transform: translateZ(22px); }
+.cs-kpi-icon { transition: transform 300ms var(--d-ease-out), border-color 150ms; }
+@media (hover: hover) {
+  .cs-kpi:hover .cs-kpi-icon { transform: translateZ(18px) rotate(-8deg) scale(1.08); border-color: var(--d-accent); }
+}
+
+/* ── Banner de recarga obligatoria ── */
+.cs-deadline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 16px 0 0;
+  padding: 18px 22px;
+  border: 1px solid #854d0e;
+  border-radius: 12px;
+  background: #1c1305;
+  animation: dRise 560ms var(--d-ease-out) backwards;
+}
+.cs-deadline.is-expired { border-color: #7f1d1d; background: #1f0b0b; }
+.cs-deadline-clock {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #fbbf24;
+  font-variant-numeric: tabular-nums;
+}
+.cs-deadline.is-expired .cs-deadline-clock { color: #ef4444; }
+.cs-deadline:not(.is-expired) .cs-deadline-clock { animation: dPulse 2s ease-in-out infinite; }
+@keyframes dPulse { 50% { opacity: 0.65; } }
+
+/* ── Bono de lealtad ── */
+.cs-loyalty {
+  margin-top: 16px;
+  padding: 26px;
+  text-align: center;
+  border-color: rgba(74, 222, 128, 0.4);
+  background: #0f1d14;
+  animation: dPopCard 760ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.cs-loyalty-title { margin-bottom: 8px; color: var(--d-ok); font-size: 26px; font-weight: 800; letter-spacing: -0.03em; }
+.cs-loyalty-text { color: var(--d-ink-2); font-size: 16px; }
+
+/* ── Botón primario con brillo que cruza al pasar el mouse ── */
+.cs-btn-primary { position: relative; overflow: hidden; }
+.cs-btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.35) 50%, transparent 65%);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .cs-btn-primary:hover::after { transform: translateX(120%); transition: transform 600ms var(--d-ease-out); }
+}
+
+/* ── Movimiento reducido ── */
+@media (prefers-reduced-motion: reduce) {
+  .fx-ch, .cs-nav a, .cs-kpi, .cs-page-sub, .cs-main > section, .cs-main > .cs-card,
+  .cs-main > .cs-grid, .cs-main > .cs-split, .cs-deadline, .cs-loyalty,
+  .cs-logo-img, .cs-logo::before, .cs-logo::after, .cs-shell::before,
+  .cs-deadline-clock, .cs-nav a.cs-active::before { animation: none !important; }
+  .cs-kpi { transform: none !important; }
+  .cs-nav a:hover svg, .cs-kpi:hover .cs-kpi-icon { transform: none; }
+}

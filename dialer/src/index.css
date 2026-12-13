@@ -1,0 +1,1696 @@
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Liberation Sans", sans-serif;
+  background: #080808;
+  color: #e5e7eb;
+  min-height: 100vh;
+}
+
+:root{
+  --bg: #080808;
+  --panel: #141414;
+  --panel-2: #1c1c1c;
+  --stroke: #2d2d2d;
+  --text: #f2f2f2;
+  --muted: rgba(229,231,235,0.85);
+  --muted-2: rgba(229,231,235,0.55);
+  --brand: #f97316;
+  --brand-2: #ea580c;
+  --brand-3: #1a1a1a;
+  --danger: #ef4444;
+  --shadow: 0 20px 50px rgba(0,0,0,0.85);
+  --shadow-soft: 0 12px 28px rgba(0,0,0,0.60);
+  --radius: 14px;
+}
+
+/* ── FONDO ANIMADO ── */
+body::before{
+  content: "";
+  position: fixed;
+  inset: -60%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 60% at 10% 20%, rgba(249,115,22,0.22), transparent 55%),
+    radial-gradient(ellipse 55% 50% at 90% 75%, rgba(234,88,12,0.14), transparent 55%),
+    radial-gradient(ellipse 40% 35% at 55% 50%, rgba(249,115,22,0.06), transparent 50%);
+  filter: blur(55px);
+  animation: csFloat 20s ease-in-out infinite;
+  z-index: -1;
+}
+body::after{
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.018) 40px),
+    repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.018) 40px);
+  z-index: -1;
+}
+
+@keyframes csFloat{
+  0%   { transform: translate(-3%, -2%) scale(1.03); }
+  33%  { transform: translate(2%, 3%) scale(1.07); }
+  66%  { transform: translate(3%, -1%) scale(1.04); }
+  100% { transform: translate(-3%, -2%) scale(1.03); }
+}
+
+/* Orb secundario que se mueve diferente */
+.cs-panel-with-bg::before{
+  content: "";
+  position: fixed;
+  width: 500px;
+  height: 500px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(249,115,22,0.10) 0%, transparent 70%);
+  filter: blur(80px);
+  animation: csOrb 25s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 0;
+  top: 60%;
+  left: 60%;
+}
+@keyframes csOrb{
+  0%   { transform: translate(-50%,-50%) scale(1); }
+  50%  { transform: translate(-50%,-50%) scale(1.4) translate(10%, -15%); }
+  100% { transform: translate(-50%,-50%) scale(1); }
+}
+
+.cs-bills-canvas-static{ display: none; }
+.cs-bills-canvas{ display: none; }
+
+a { color: inherit; }
+button, input { font: inherit; }
+
+.cs-panel-with-bg{ position: relative; min-height: 100vh; }
+
+.cs-shell{
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 195px 1fr;
+}
+
+.cs-sidebar{
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  width: 195px;
+  padding: 18px 10px;
+  border-right: 1px solid rgba(249,115,22,0.12);
+  background: linear-gradient(180deg, #0f0f0f 0%, #0a0a0a 100%);
+  box-shadow: 2px 0 20px rgba(0,0,0,0.4);
+  overflow: hidden;
+}
+
+.cs-brand{
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 10px 14px;
+  margin-bottom: 10px;
+}
+.cs-logo{
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f97316, #ea580c);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cs-logo-img{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.cs-brand-title{
+  font-size: 18px;
+  font-weight: 800;
+  margin: 0;
+  letter-spacing: -0.2px;
+  line-height: 1.1;
+}
+.cs-brand-azul{
+  color: #f97316;
+}
+.cs-brand-blanco{
+  color: #FFFFFF;
+}
+.cs-brand-rojo{
+  color: #FFFFFF;
+}
+.cs-brand p{
+  margin: 3px 0 0 0;
+  font-size: 10px;
+  color: rgba(249,115,22,0.55);
+  font-weight: 600;
+  letter-spacing: 0.4px;
+}
+
+.cs-nav{
+  display: grid;
+  gap: 5px;
+  padding: 6px 0;
+}
+/* Todos los items: bandera USA + overlay oscuro (igual que concepto) */
+.cs-nav a{
+  text-decoration: none;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: rgba(249,115,22,0.85);
+  border: 1px solid rgba(249,115,22,0.22);
+  background:
+    linear-gradient(160deg, rgba(0,0,0,0.70) 0%, rgba(0,0,0,0.55) 100%),
+    repeating-linear-gradient(
+      180deg,
+      rgba(150,25,25,0.12) 0%, rgba(150,25,25,0.12) 7.69%,
+      rgba(255,255,255,0.02) 7.69%, rgba(255,255,255,0.02) 15.38%
+    ),
+    linear-gradient(145deg, #111111 0%, #0a0a0a 100%);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+  font-weight: 600;
+  gap: 10px;
+  transition: all 0.15s;
+}
+.cs-nav a:hover{
+  background:
+    linear-gradient(160deg, rgba(0,0,0,0.58) 0%, rgba(0,0,0,0.40) 100%),
+    repeating-linear-gradient(
+      180deg,
+      rgba(150,25,25,0.14) 0%, rgba(150,25,25,0.14) 7.69%,
+      rgba(255,255,255,0.025) 7.69%, rgba(255,255,255,0.025) 15.38%
+    ),
+    linear-gradient(145deg, #161616 0%, #0d0d0d 100%);
+  border-color: rgba(249,115,22,0.40);
+  color: rgba(249,115,22,1);
+}
+/* Item activo: naranja sólido, texto blanco */
+.cs-nav a.cs-active{
+  background: linear-gradient(135deg, #f97316 0%, #dc5a0a 100%);
+  border-color: rgba(249,115,22,0.60);
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 4px 16px rgba(249,115,22,0.45), inset 0 1px 0 rgba(255,255,255,0.18);
+}
+.cs-nav a.cs-active .cs-badge{
+  background: rgba(255,255,255,0.22);
+  border-color: rgba(255,255,255,0.32);
+  color: #fff;
+}
+/* Iconos en nav — 14×14 */
+.cs-nav a svg{ width: 14px; height: 14px; flex-shrink: 0; }
+/* Span de texto en nav items */
+.cs-nav-label{ flex: 1; }
+.cs-badge{
+  font-size: 9px;
+  font-weight: 700;
+  color: #FF8C20;
+  padding: 2px 7px;
+  border-radius: 20px;
+  background: rgba(255,110,20,0.18);
+  border: 1px solid rgba(255,110,20,0.28);
+}
+
+.cs-divider{
+  height: 1px;
+  background: #1e1e1e;
+  margin: 10px 10px;
+}
+
+.cs-main{
+  padding: 20px 22px 28px;
+}
+.cs-topbar{
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 0 20px;
+  min-height: 90px;
+  border: 1px solid rgba(249,115,22,0.20);
+  border-radius: 18px;
+  overflow: visible;
+  z-index: 30;
+  /* overlay (1°) → franjas (2°) → base oscura (3°) — todo en background */
+  background:
+    linear-gradient(90deg, rgba(0,0,0,0.74) 0%, rgba(0,0,0,0.58) 40%, rgba(0,0,0,0.72) 100%),
+    repeating-linear-gradient(
+      180deg,
+      rgba(160,25,25,0.16) 0%, rgba(160,25,25,0.16) 7.69%,
+      rgba(255,255,255,0.03) 7.69%, rgba(255,255,255,0.03) 15.38%
+    ),
+    linear-gradient(135deg, #121212 0%, #0a0a0a 100%);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.50), inset 0 0 40px rgba(255,80,0,0.05);
+}
+/* Sin pseudo-elementos — background directo */
+.cs-topbar::before{ content: none; }
+.cs-topbar::after{ content: none; }
+/* Children por encima */
+.cs-topbar > * { position: relative; z-index: 1; }
+.cs-topbar h2{
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.cs-topbar .cs-user{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.cs-only-chase-money-topbar{
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  text-align: center;
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #FF9030 0%, #FF5500 50%, #FF7020 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 0 20px rgba(255,100,0,0.45));
+  padding: 4px 0;
+}
+@media (min-width: 600px) {
+  .cs-only-chase-money-topbar{ font-size: 32px; }
+}
+@media (min-width: 900px) {
+  .cs-only-chase-money-topbar{ font-size: 36px; }
+}
+.cs-pill{
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid #1e1e1e;
+  background: #181818;
+}
+.cs-btn{
+  border: 1px solid rgba(255,255,255,0.10);
+  background: rgba(255,255,255,0.05);
+  color: var(--text);
+  padding: 10px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background .15s, border-color .15s, box-shadow .15s;
+}
+.cs-btn:hover{
+  background: rgba(255,255,255,0.09);
+  border-color: rgba(255,255,255,0.18);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+.cs-btn-primary{
+  border-color: rgba(249,115,22,0.6);
+  background: linear-gradient(135deg, #f97316, #ea580c);
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 4px 18px rgba(249,115,22,0.35);
+  text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+}
+.cs-btn-primary:hover{
+  background: linear-gradient(135deg, #fb923c, #f97316);
+  border-color: rgba(249,115,22,0.8);
+  box-shadow: 0 6px 24px rgba(249,115,22,0.50);
+  transform: translateY(-1px);
+}
+.cs-btn-red{
+  border-color: rgba(239,68,68,0.5);
+  background: rgba(239,68,68,0.15);
+  color: #fca5a5;
+}
+.cs-btn-red:hover{
+  background: rgba(239,68,68,0.25);
+  border-color: rgba(239,68,68,0.6);
+}
+
+.cs-grid{
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 16px;
+}
+
+.cs-card{
+  border: 1px solid rgba(255,255,255,0.07);
+  background: linear-gradient(145deg, #181818 0%, #111 100%);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.04);
+  transition: border-color .2s, box-shadow .2s;
+}
+.cs-card:hover{
+  border-color: rgba(249,115,22,0.18);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.6), 0 0 0 1px rgba(249,115,22,0.08);
+}
+.cs-center{
+  display: grid;
+  place-items: center;
+}
+.cs-topup-wrap{
+  width: 100%;
+  max-width: 620px;
+}
+.cs-topup-card{
+  border-radius: 22px;
+  border: 1px solid #222;
+  background: #161616;
+  overflow: hidden;
+}
+.cs-topup-head{
+  padding: 22px 22px 10px;
+  text-align: center;
+}
+.cs-topup-head .coin{
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 10px;
+  background: rgba(249,115,22,0.12);
+  border: 1px solid rgba(249,115,22,0.3);
+}
+.cs-topup-head h3{
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: 0.4px;
+}
+.cs-topup-head p{
+  margin: 8px 0 0 0;
+  color: rgba(229,231,235,0.60);
+  font-size: 13px;
+}
+.cs-topup-body{ padding: 16px 22px 22px; }
+.cs-topup-amount{
+  display:flex;
+  align-items:center;
+  gap: 10px;
+  padding: 12px 12px;
+  border-radius: 12px;
+  border: 1px solid #2a2a2a;
+  background: #111;
+}
+.cs-topup-amount .sym{
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display:grid;
+  place-items:center;
+  background: rgba(249,115,22,0.12);
+  border: 1px solid rgba(249,115,22,0.3);
+  color: #f97316;
+  font-weight: 900;
+}
+.cs-topup-amount input{
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: rgba(255,255,255,0.92);
+  font-size: 16px;
+}
+.cs-topup-summary{
+  margin-top: 14px;
+  border-radius: 12px;
+  border: 1px solid #1e1e1e;
+  background: #131313;
+  overflow: hidden;
+}
+.cs-topup-summary .row{
+  display:flex;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-bottom: 1px solid #1a1a1a;
+  color: rgba(229,231,235,0.78);
+  font-size: 13px;
+}
+.cs-topup-summary .row:last-child{ border-bottom: none; }
+.cs-topup-summary .row strong{ color: #fff; }
+.cs-topup-actions{
+  margin-top: 16px;
+  display:flex;
+  justify-content:center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.cs-topup-actions .cs-btn{
+  min-width: 200px;
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+}
+@media (max-width: 480px) {
+  .cs-topup-wrap { max-width: 100%; }
+  .cs-topup-card { border-radius: 14px; }
+  .cs-topup-body { padding: 14px 14px 18px; }
+  .cs-topup-head { padding: 18px 14px 8px; }
+  .cs-topup-head h3 { font-size: 18px; }
+  .cs-topup-actions { flex-direction: column; align-items: stretch; }
+  .cs-topup-actions .cs-btn { min-width: unset; width: 100%; font-size: 15px; padding: 14px 16px; }
+  .cs-topup-amount input { font-size: 18px; }
+}
+.cs-card h3{
+  margin: 0 0 12px 0;
+  font-size: 14px;
+  color: rgba(255,255,255,0.9);
+  font-weight: 650;
+}
+.cs-kpis{
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 16px;
+}
+.cs-kpi{
+  padding: 12px;
+  border: 1px solid rgba(255,255,255,0.07);
+  background: linear-gradient(145deg, #1a1a1a 0%, #111 100%);
+  border-radius: 18px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.04);
+  transition: transform .18s, border-color .18s, box-shadow .18s;
+}
+.cs-kpi:not(.cs-kpi-color):hover{
+  transform: translateY(-2px);
+  border-color: rgba(249,115,22,0.2);
+  box-shadow: 0 10px 28px rgba(0,0,0,0.55), 0 0 16px rgba(249,115,22,0.06);
+}
+.cs-kpi:disabled{ opacity: 0.7; cursor: not-allowed; }
+.cs-kpi.cs-kpi-color{ border: none; }
+.cs-kpi.cs-kpi-color:focus{
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(249,115,22,0.16);
+}
+.cs-kpi .label{ color: #777; font-size: 12px; font-weight: 500; letter-spacing: 0.02em; }
+.cs-kpi .value{ margin-top: 8px; font-size: 18px; font-weight: 750; letter-spacing: 0.3px; color: #f2f2f2; }
+.cs-kpi .hint{ margin-top: 6px; font-size: 12px; color: #555; }
+
+.cs-kpis.cs-kpis-5{ grid-template-columns: repeat(5, 1fr); }
+.cs-kpi.cs-kpi-color{
+  position: relative;
+  overflow: hidden;
+  border-color: #1e1e1e;
+  background: #161616;
+  transition: transform 0.25s ease;
+}
+.cs-kpi.cs-kpi-color:hover{ transform: translateY(-3px); }
+.cs-kpi.cs-kpi-color:hover .cs-kpi-icon{
+  transform: scale(1.12) translateY(-2px);
+}
+.cs-kpi.cs-kpi-color::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background: var(--cs-kpi-bg, linear-gradient(135deg, rgba(249,115,22,0.25), rgba(0,0,0,0.30)));
+  opacity: 0.9;
+}
+/* Flag stripe cards — overlay oscuro sobre franjas (igual que concepto) */
+.cs-kpi.cs-kpi-color.cs-kpi-usa-flag{
+  padding: 20px 18px;
+  border-radius: 18px;
+  border: 1px solid rgba(255,120,30,0.18);
+  background:
+    linear-gradient(160deg, rgba(8,5,3,0.84) 0%, rgba(8,5,3,0.76) 100%),
+    url('/media/usa-flag.png') center / cover no-repeat,
+    linear-gradient(145deg, #100a05 0%, #080604 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.05),
+    inset 0 0 0 1px rgba(255,120,30,0.14),
+    0 6px 22px rgba(0,0,0,0.55);
+}
+.cs-kpi.cs-kpi-color.cs-kpi-usa-flag::before{ content: none; }
+.cs-kpi.cs-kpi-color.cs-kpi-usa-flag::after{ content: none; }
+/* Inner content wrapper — z-index 3 para estar encima de ::before (stripes) y ::after (overlay) */
+.cs-kpi-inner{ position: relative; z-index: 3; }
+.cs-kpi.cs-kpi-usa-flag .cs-kpi-icon{
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: rgba(255,120,20,0.18);
+  border: 1px solid rgba(255,120,20,0.28);
+  color: #FF9030;
+  box-shadow: 0 4px 12px rgba(255,80,0,0.18);
+  display: grid;
+  place-items: center;
+  margin-bottom: 14px;
+  backdrop-filter: blur(8px);
+  transition: transform 0.25s ease;
+}
+.cs-kpi.cs-kpi-usa-flag .cs-kpi-icon svg{ width: 20px; height: 20px; }
+.cs-kpi.cs-kpi-usa-flag .label{
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.65);
+  text-shadow: none;
+  letter-spacing: 0.2px;
+}
+.cs-kpi.cs-kpi-usa-flag .value{
+  font-size: 22px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.5px;
+  line-height: 1.05;
+  text-shadow: 0 2px 12px rgba(0,0,0,0.4);
+  margin-top: 8px;
+}
+.cs-kpi.cs-kpi-usa-flag .hint{
+  font-size: 11px;
+  color: rgba(255,255,255,0.40);
+  margin-top: 6px;
+  font-weight: 400;
+  text-shadow: none;
+}
+.cs-kpi.cs-kpi-color::after{
+  content:"";
+  position:absolute;
+  inset:-40%;
+  background: radial-gradient(closest-side at 30% 30%, rgba(249,115,22,0.10), transparent 55%);
+  filter: blur(22px);
+  opacity: 0.7;
+}
+.cs-kpi.cs-kpi-color > *{ position: relative; z-index: 3; }
+.cs-kpi-top{
+  display:flex;
+  align-items:center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.cs-kpi-icon{
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid #2a2a2a;
+  background: #1a1a1a;
+  display:grid;
+  place-items:center;
+  color: rgba(255,255,255,0.7);
+  transition: transform 0.25s ease;
+}
+.cs-kpi-icon svg{ width: 18px; height: 18px; }
+
+.cs-section-head{
+  display:flex;
+  align-items:center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.cs-section-head h3{ margin: 0; }
+.cs-link-btn{
+  border: 1px solid #333;
+  background: #1e1e1e;
+  color: #999;
+  border-radius: 999px;
+  padding: 7px 12px;
+  cursor: pointer;
+  transition: background .12s;
+}
+.cs-link-btn:hover{ background: #262626; color: #ccc; }
+
+.cs-split{ display:grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.cs-muted{ color: #666; font-size: 13px; }
+
+@media (max-width: 980px){
+  .cs-kpis.cs-kpis-5{ grid-template-columns: repeat(2, 1fr); }
+  .cs-split{ grid-template-columns: 1fr; }
+}
+
+.cs-field{
+  width: 100%;
+  padding: 12px 12px;
+  border-radius: 10px;
+  border: 1px solid #2a2a2a;
+  background: #111;
+  color: var(--text);
+  outline: none;
+}
+.cs-field:focus{
+  border-color: rgba(249,115,22,0.5);
+  box-shadow: 0 0 0 3px rgba(249,115,22,0.12);
+}
+
+.cs-row{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cs-help{ margin: 8px 0 0 0; font-size: 12px; color: var(--muted-2); }
+.cs-msg-ok{ color: #34d399; font-size: 13px; margin: 10px 0 0 0; }
+.cs-msg-err{ color: #fb7185; font-size: 13px; margin: 10px 0 0 0; }
+
+.cs-profile-form .cs-profile-row{
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid #1a1a1a;
+}
+.cs-profile-form .cs-profile-row:last-of-type{ border-bottom: none; }
+.cs-profile-label{
+  color: #ffffff !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.02em;
+}
+.cs-profile-form .cs-field{
+  background: #111;
+  border: 1px solid #2a2a2a;
+  color: var(--text);
+  padding: 10px 12px;
+  border-radius: 10px;
+}
+
+.cs-table{
+  width: 100%;
+  border-collapse: collapse;
+  overflow: hidden;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.07);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+}
+.cs-table th, .cs-table td{
+  padding: 10px 12px;
+  font-size: 13px;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  vertical-align: top;
+}
+.cs-table th{
+  text-align: left;
+  color: #aaa;
+  background: linear-gradient(0deg, #131313, #161616);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+.cs-table td{ color: #e0e0e0; }
+.cs-table tr:last-child td{ border-bottom: none; }
+.cs-table tbody tr:hover td{ background: rgba(249,115,22,0.04); }
+.cs-tag{
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  border: 1px solid #2a2a2a;
+  background: #1a1a1a;
+  color: #888;
+}
+.cs-tag-new{ border-color: rgba(34,197,94,0.25); background: rgba(34,197,94,0.10); color: #34d399; }
+.cs-tag-note{ border-color: rgba(14,165,233,0.25); background: rgba(14,165,233,0.10); color: #38bdf8; }
+
+/* ── LOGIN ── */
+.cs-login{
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 28px 18px 72px;
+}
+.cs-login-card{
+  width: 100%;
+  max-width: 520px;
+  border: 1px solid rgba(249,115,22,0.18);
+  background: linear-gradient(160deg, #161616 0%, #111 100%);
+  border-radius: 22px;
+  box-shadow: 0 32px 80px rgba(0,0,0,0.85), 0 0 40px rgba(249,115,22,0.10);
+  padding: 0;
+  position: relative;
+  isolation: isolate;
+}
+.cs-login-badge{
+  position: absolute;
+  top: -56px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 190px;
+  height: 190px;
+  border-radius: 999px;
+  border: 5px solid rgba(255,255,255,0.15);
+  background: #111;
+  box-shadow: 0 28px 70px rgba(0,0,0,0.80), 0 10px 30px rgba(249,115,22,0.10);
+  overflow: hidden;
+  z-index: 3;
+}
+@media (max-width: 768px) {
+  .cs-login{ padding: 16px 12px; min-height: 100dvh; }
+  .cs-login-badge{ width: 120px; height: 120px; top: -36px; border-width: 4px; }
+  .cs-login-hero-top{ padding-top: 72px !important; }
+  .cs-login-hero-top .title{ font-size: 28px !important; }
+  .cs-login-hero-inner{ padding: 14px 16px 18px !important; }
+  .cs-login-panel{ padding: 14px !important; }
+}
+.cs-login-badge::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background-image: url("/logo.png");
+  background-size: cover;
+  background-position: center;
+  opacity: 1;
+}
+.cs-login-hero{ border-radius: 22px; overflow: visible; }
+.cs-login-hero::before{
+  content:"";
+  position:absolute;
+  inset:-18px;
+  z-index:-1;
+  background:
+    radial-gradient(420px 260px at 50% 20%, rgba(249,115,22,0.15), transparent 60%),
+    radial-gradient(520px 320px at 50% 100%, rgba(0,0,0,0.75), transparent 65%);
+  filter: blur(18px);
+  opacity: 0.85;
+}
+.cs-login-hero::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background: linear-gradient(180deg, rgba(0,0,0,0.55), rgba(0,0,0,0.70));
+  z-index: 0;
+}
+.cs-login-clip{ border-radius: 22px; overflow: hidden; position: relative; z-index: 1; }
+.cs-login-hero-top{
+  padding: 112px 26px 18px;
+  background:
+    linear-gradient(180deg, rgba(249,115,22,0.30), rgba(249,115,22,0.08)),
+    radial-gradient(700px 220px at 50% 0%, rgba(255,255,255,0.10), transparent 55%);
+  border-bottom: 1px solid #1e1e1e;
+  text-align: center;
+}
+.cs-login-hero-top .kicker{
+  font-size: 12px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.86);
+  font-weight: 700;
+}
+.cs-login-hero-top .title{
+  margin: 10px 0 0 0;
+  font-size: 48px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-shadow: 0 18px 40px rgba(0,0,0,0.35);
+}
+.cs-login-hero-top .title.cs-login-title .cs-brand-blanco{
+  text-shadow: 0 0 1px rgba(0,0,0,0.6), 0 18px 40px rgba(0,0,0,0.35);
+}
+.cs-login-hero-top .subtitle{ margin: 8px 0 0 0; font-size: 13px; color: rgba(255,255,255,0.70); }
+.cs-login-hero-inner{ padding: 18px 22px 22px; background: transparent; }
+.cs-login-panel{
+  border: 1px solid #1e1e1e;
+  background: #111;
+  border-radius: 14px;
+  padding: 18px;
+}
+.cs-login-field{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 12px;
+  border-radius: 10px;
+  border: 1px solid #2a2a2a;
+  background: #161616;
+}
+.cs-login-field svg{ width: 18px; height: 18px; flex: 0 0 auto; color: #555; }
+.cs-login-field input{ border: none; outline: none; background: transparent; color: var(--text); width: 100%; }
+.cs-login-field:focus-within{
+  border-color: rgba(249,115,22,0.45);
+  box-shadow: 0 0 0 3px rgba(249,115,22,0.10);
+}
+.cs-login-cta{ margin-top: 14px; }
+.cs-login-cta .cs-btn{
+  width: 100%;
+  padding: 14px 14px;
+  border-radius: 12px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+.cs-login-footer{
+  margin-top: 16px;
+  text-align: center;
+  padding: 14px 14px 4px;
+  color: rgba(255,255,255,0.65);
+  font-size: 13px;
+}
+.cs-login-footer-title{ font-weight: 700; margin-bottom: 10px; color: rgba(255,255,255,0.9); }
+.cs-login-contactos{ display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-bottom: 12px; }
+.cs-login-contact-link{
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+  border: 1px solid #2a2a2a;
+  transition: transform 0.15s;
+}
+.cs-login-contact-link:hover{ transform: translateY(-2px); }
+.cs-login-contact-icon{ width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; }
+.cs-login-contact-icon svg{ width: 100%; height: 100%; }
+.cs-contact-wa{ color: #25D366; }
+.cs-contact-wa .cs-login-contact-icon{ color: #25D366; }
+.cs-contact-wa:hover{ border-color: rgba(37,211,102,0.4); }
+.cs-contact-tg{ color: #0088cc; }
+.cs-contact-tg .cs-login-contact-icon{ color: #0088cc; }
+.cs-contact-tg:hover{ border-color: rgba(0,136,204,0.4); }
+.cs-login-footer-hint{ font-size: 11px; color: #444; margin: 0 auto; max-width: 320px; }
+
+
+.cs-is-register .cs-login-hero-top{
+  background:
+    linear-gradient(180deg, rgba(249,115,22,0.40), rgba(249,115,22,0.12)),
+    radial-gradient(700px 220px at 50% 0%, rgba(255,255,255,0.12), transparent 55%);
+}
+.cs-login-footer .line{
+  margin-top: 10px;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  align-items: center;
+  color: #555;
+  font-size: 12px;
+}
+.cs-login-footer .dot{
+  width: 6px; height: 6px; border-radius: 999px;
+  background: #f97316;
+  box-shadow: 0 0 0 4px rgba(249,115,22,0.12);
+}
+.cs-login-head{ display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+.cs-login-head h1{ margin: 0; font-size: 18px; letter-spacing: 0.4px; }
+.cs-login-sub{ margin: 0; color: var(--muted-2); font-size: 13px; }
+.cs-login-actions{
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  align-items: center;
+}
+.cs-link{
+  background: none;
+  border: none;
+  color: rgba(229,231,235,0.75);
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 8px 0;
+}
+
+/* Backup code */
+.cs-backup-code-panel{ display: flex; flex-direction: column; gap: 16px; }
+.cs-backup-warning{
+  background: rgba(234,179,8,0.12);
+  border: 1px solid rgba(234,179,8,0.4);
+  border-radius: 10px;
+  padding: 14px 16px;
+  color: #fef3c7;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.cs-backup-warning-icon{ font-size: 1.2em; }
+.cs-backup-warning strong{ color: #fcd34d; }
+.cs-backup-warning p{ margin: 8px 0 0; }
+.cs-backup-warning p:first-of-type{ margin-top: 6px; }
+.cs-backup-warning-danger{ color: #fca5a5 !important; margin-top: 10px !important; }
+.cs-backup-warning-danger strong{ color: #ef4444; }
+.cs-backup-code-box{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #111;
+  border-radius: 10px;
+  padding: 14px;
+  border: 1px solid #2a2a2a;
+}
+.cs-backup-code-text{
+  font-family: ui-monospace, monospace;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  word-break: break-all;
+  color: #e5e7eb;
+  user-select: all;
+}
+.cs-backup-copy{ margin-top: 0; }
+
+/* SIP toggle — naranja */
+.cs-sip-status-toggle{
+  background: none !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  font: inherit;
+  cursor: pointer;
+}
+.cs-sip-status-track{
+  display: inline-flex !important;
+  width: 42px;
+  height: 22px;
+  border-radius: 999px;
+  padding: 2px;
+  align-items: center;
+  border: 1px solid #2a2a2a !important;
+  background: #1a1a1a !important;
+  transition: background 0.2s ease;
+}
+.cs-sip-status-toggle.cs-sip-status-on .cs-sip-status-track{
+  background: rgba(249,115,22,0.25) !important;
+  border-color: rgba(249,115,22,0.4) !important;
+}
+.cs-sip-status-thumb{
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #444 !important;
+  transform: translateX(0);
+  transition: transform 0.16s ease, background 0.2s ease;
+}
+.cs-sip-status-toggle.cs-sip-status-on .cs-sip-status-thumb{
+  background: #f97316 !important;
+  transform: translateX(18px);
+}
+
+/* UI badge */
+.cs-ui-badge{
+  font-size: 10px;
+  font-weight: 700;
+  color: #f97316;
+  background: rgba(249,115,22,0.12);
+  border: 1px solid rgba(249,115,22,0.35);
+  padding: 2px 6px;
+  border-radius: 4px;
+  letter-spacing: 0.05em;
+}
+
+/* Registro exitoso */
+.cs-registration-success-panel{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 0;
+  text-align: center;
+}
+.cs-registration-success-icon{
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+  color: #fff;
+  font-size: 40px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  box-shadow: 0 8px 24px rgba(34,197,94,0.3);
+}
+.cs-registration-success-title{
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.02em;
+}
+.cs-registration-success-text{
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: rgba(229,231,235,0.90);
+  max-width: 320px;
+}
+.cs-registration-success-btn{
+  margin-top: 8px;
+  min-width: 180px;
+  font-size: 16px;
+  padding: 12px 24px;
+}
+
+/* Responsive */
+@media (max-width: 980px){
+  .cs-shell{ grid-template-columns: 1fr; }
+  .cs-sidebar{
+    height: auto;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    border-right: none;
+    border-bottom: 1px solid #1e1e1e;
+    padding: 8px 10px;
+  }
+  .cs-brand{ padding: 4px 6px 6px; margin-bottom: 4px; }
+  .cs-brand-title{ font-size: 20px; }
+  .cs-nav{
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 6px;
+    padding: 4px 2px;
+    scrollbar-width: none;
+  }
+  .cs-nav::-webkit-scrollbar{ display: none; }
+  .cs-nav a{
+    flex-shrink: 0;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    white-space: nowrap;
+    justify-content: center;
+  }
+  .cs-nav a .cs-badge{ display: none; }
+  .cs-sidebar .cs-divider,
+  .cs-sidebar > div:last-child{ display: none; }
+  .cs-grid{ grid-template-columns: 1fr; }
+  .cs-kpis{ grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 600px){
+  .cs-main{ padding: 12px 10px; }
+  .cs-kpis{ grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .cs-kpis.cs-kpis-5{ grid-template-columns: repeat(2, 1fr); }
+  .cs-kpis.cs-kpis-5 > *:last-child:nth-child(odd){ grid-column: 1 / -1; }
+  .cs-row{ grid-template-columns: 1fr; }
+  .cs-table{
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .cs-table th, .cs-table td{ padding: 8px 6px; font-size: 12px; white-space: nowrap; }
+  .cs-section-head{ flex-direction: column; align-items: flex-start; gap: 6px; }
+  .cs-topbar{ padding: 8px 10px; gap: 6px; }
+  .cs-topbar .cs-user{ font-size: 12px; }
+  .cs-only-chase-money-topbar{ font-size: 15px; letter-spacing: 0.04em; }
+  .cs-topbar .cs-user .cs-btn{ padding: 7px 10px; font-size: 13px; }
+  .cs-btn{ font-size: 14px; padding: 10px 14px; }
+  .cs-field{ padding: 10px 10px; font-size: 15px; }
+  .cs-card{ padding: 14px 12px; }
+  .cs-profile-form .cs-profile-row{ flex-direction: column; align-items: flex-start; gap: 6px; }
+  .cs-topup-actions{ flex-direction: column; align-items: stretch; }
+  .cs-topup-actions .cs-btn{ min-width: unset; width: 100%; }
+  .cs-topup-body form > div,
+  .cs-topup-body > div[style*="flex"] { flex-wrap: wrap; }
+}
+
+
+/* ═══════════════════════════════════════════════════════
+   PHONE WIDGET — iPhone 17 Pro Max · Orange Titanium · 3D
+═══════════════════════════════════════════════════════ */
+.cs-phone-widget {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 32px;
+  margin-bottom: 8px;
+  /* Espacio para que la sombra 3D y los botones laterales no queden cortados */
+  padding: 28px 100px 20px;
+  overflow: visible;
+}
+
+/* ── Wrapper de perspectiva 3D ── */
+.cs-phone-perspective {
+  perspective: 2200px;
+  perspective-origin: 52% 42%;
+  filter:
+    drop-shadow(0 38px 85px rgba(0,0,0,0.95))
+    drop-shadow(0 0   28px rgba(249,115,22,1))
+    drop-shadow(0 0   65px rgba(249,115,22,0.6))
+    drop-shadow(0 0  130px rgba(249,115,22,0.34));
+}
+
+/* ── MARCO TITANIO NARANJA ── */
+.cs-phone-frame {
+  position: relative;
+  width: 270px;
+  height: 552px;
+  border-radius: 56px;
+
+  /* Gradiente titanio naranja — simula metal cepillado con variaciones de luz */
+  background:
+    linear-gradient(
+      158deg,
+      #F2A870 0%,
+      #DA7640 8%,
+      #C96330 18%,
+      #D57540 28%,
+      #CC6C32 38%,
+      #DA7C44 50%,
+      #C66430 62%,
+      #BE5C24 72%,
+      #CC7038 82%,
+      #D87C46 92%,
+      #EE9060 100%
+    );
+
+  /* Teléfono recto de frente (igual que el diseño) */
+  transform: none;
+
+  /* Sombras multicapa que crean la ilusión de profundidad */
+  box-shadow:
+    /* Sombra principal profunda (centrada, hacia abajo) */
+    0 48px 90px rgba(0,0,0,0.98),
+    /* Sombra media */
+    0 24px 44px rgba(0,0,0,0.85),
+    /* Sombra cercana */
+    0 8px  18px rgba(0,0,0,0.70),
+    /* Rim light naranja sutil */
+    0 0 10px rgba(255,150,60,0.14),
+    /* Brillo borde superior */
+    inset 0  1.5px 0 rgba(255,230,150,0.72),
+    /* Sombra borde inferior */
+    inset 0 -1px 0 rgba(60,20,0,0.85),
+    /* Micro-borde metálico lateral */
+    inset 1px 0 0 rgba(255,200,90,0.28),
+    inset -1px 0 0 rgba(40,10,0,0.40);
+
+  overflow: visible;
+  transition: box-shadow 0.5s ease, transform 0.5s ease;
+}
+
+/* Estado activo — resplandor potenciado */
+.cs-phone-frame.cs-phone-active {
+  box-shadow:
+    26px 44px 90px rgba(0,0,0,0.90),
+    12px 20px 44px rgba(0,0,0,0.60),
+    5px  9px  18px rgba(0,0,0,0.40),
+    -6px 6px 100px rgba(249,115,22,0.40),
+    0   0  140px rgba(249,115,22,0.18),
+    inset 0  2px 2px rgba(255,215,165,0.60),
+    inset 2px 0  2px rgba(255,200,140,0.40),
+    inset -2px 0 3px rgba(0,0,0,0.40),
+    inset 0 -2px 3px rgba(0,0,0,0.50);
+}
+/* Active state — boost drop-shadow glow */
+.cs-phone-perspective:has(.cs-phone-frame.cs-phone-active) {
+  filter:
+    drop-shadow(0 52px 100px rgba(0,0,0,0.98))
+    drop-shadow(0 0   24px rgba(249,115,22,0.95))
+    drop-shadow(0 0   60px rgba(249,115,22,0.50));
+}
+
+/* Brillo metálico que barre el marco */
+.cs-phone-frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 56px;
+  background: linear-gradient(
+    130deg,
+    transparent       0%,
+    transparent      28%,
+    rgba(255,220,175,0.07) 38%,
+    rgba(255,255,255,0.16) 47%,
+    rgba(255,225,185,0.07) 56%,
+    transparent      66%,
+    transparent     100%
+  );
+  background-size: 300% 100%;
+  animation: csMetalSheen 6s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 30;
+}
+@keyframes csMetalSheen {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ── BOTÓN ACTION (izquierda, arriba) ── */
+.cs-phone-btn-action {
+  position: absolute;
+  left: -6px;
+  top: 124px;
+  width: 5px;
+  height: 30px;
+  border-radius: 3px 0 0 3px;
+  background: linear-gradient(to right, #9E4418, #CE6E34, #B85A26);
+  box-shadow:
+    -2px 1px 6px rgba(0,0,0,0.60),
+    inset 0  1px 0 rgba(255,185,110,0.35),
+    inset 0 -1px 0 rgba(0,0,0,0.35);
+  z-index: 5;
+}
+
+/* ── VOLUMEN + (izquierda) ── */
+.cs-phone-btn-volu {
+  position: absolute;
+  left: -6px;
+  top: 174px;
+  width: 5px;
+  height: 62px;
+  border-radius: 3px 0 0 3px;
+  background: linear-gradient(to right, #9E4418, #CE6E34, #B85A26);
+  box-shadow:
+    -2px 1px 6px rgba(0,0,0,0.60),
+    inset 0  1px 0 rgba(255,185,110,0.35),
+    inset 0 -1px 0 rgba(0,0,0,0.35);
+  z-index: 5;
+}
+
+/* ── VOLUMEN − (izquierda) ── */
+.cs-phone-btn-vold {
+  position: absolute;
+  left: -6px;
+  top: 248px;
+  width: 5px;
+  height: 62px;
+  border-radius: 3px 0 0 3px;
+  background: linear-gradient(to right, #9E4418, #CE6E34, #B85A26);
+  box-shadow:
+    -2px 1px 6px rgba(0,0,0,0.60),
+    inset 0  1px 0 rgba(255,185,110,0.35),
+    inset 0 -1px 0 rgba(0,0,0,0.35);
+  z-index: 5;
+}
+
+/* ── POWER / SIDE (derecha) ── */
+.cs-phone-btn-pwr {
+  position: absolute;
+  right: -6px;
+  top: 196px;
+  width: 5px;
+  height: 80px;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(to left, #9E4418, #CE6E34, #B85A26);
+  box-shadow:
+    2px 1px 6px rgba(0,0,0,0.60),
+    inset 0  1px 0 rgba(255,185,110,0.35),
+    inset 0 -1px 0 rgba(0,0,0,0.35);
+  z-index: 5;
+}
+
+/* ── DYNAMIC ISLAND ── */
+.cs-phone-island {
+  position: absolute;
+  top: 17px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 78px;
+  height: 27px;
+  background: #050505;
+  border-radius: 22px;
+  z-index: 20;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,0.04),
+    0 2px 8px rgba(0,0,0,0.8),
+    inset 0 1px 2px rgba(0,0,0,0.9);
+  transition:
+    width  0.45s cubic-bezier(.34,1.56,.64,1),
+    height 0.45s cubic-bezier(.34,1.56,.64,1);
+}
+/* Lente de cámara frontal */
+.cs-phone-island::after {
+  content: '';
+  position: absolute;
+  right: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 33% 33%, #1a3d6a 0%, #0a1830 55%, #040c18 100%);
+  box-shadow:
+    0 0 0 1.5px rgba(0,0,0,0.9),
+    0 0 0 2.5px rgba(255,255,255,0.03),
+    inset 0 1px 2px rgba(120,170,255,0.12);
+}
+.cs-island-active {
+  width: 136px;
+  height: 34px;
+}
+
+/* ── PANTALLA ── */
+.cs-phone-screen {
+  position: absolute;
+  top: 7px;
+  left: 6px;
+  right: 6px;
+  bottom: 7px;
+  border-radius: 51px;
+  overflow: hidden;
+  background: #000;
+  box-shadow:
+    inset 0 0 0 1px rgba(0,0,0,0.95),
+    inset 0 2px 10px rgba(0,0,0,0.55);
+}
+
+/* Reflejo de cristal — brillo en la parte superior de la pantalla */
+.cs-phone-screen-glare {
+  position: absolute;
+  top: 10px;
+  left: 8px;
+  right: 8px;
+  height: 230px;
+  border-radius: 49px 49px 60% 60%;
+  background: linear-gradient(
+    168deg,
+    rgba(255,255,255,0.072) 0%,
+    rgba(255,255,255,0.040) 25%,
+    rgba(255,255,255,0.012) 55%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 25;
+}
+
+/* ── HOME BAR ── */
+.cs-phone-home {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 92px;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255,255,255,0.24);
+  z-index: 20;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.35);
+}
+
+/* ── Pantalla de reposo (Lock) ── */
+.cs-phone-lock {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 60px;
+  color: white;
+  overflow: hidden;
+}
+.cs-phone-lock-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 130% 90% at 20% 10%, rgba(249,115,22,0.22) 0%, transparent 50%),
+    radial-gradient(ellipse 100% 70% at 80% 90%, rgba(139,92,246,0.13) 0%, transparent 50%),
+    radial-gradient(ellipse  70% 55% at 50% 50%, rgba(10,5,3,0.85) 0%, transparent 70%),
+    linear-gradient(178deg, #0e080a 0%, #060406 100%);
+}
+.cs-phone-lock-date {
+  position: relative;
+  z-index: 1;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: rgba(255,255,255,0.7);
+  margin-bottom: 4px;
+}
+.cs-phone-lock-time {
+  position: relative;
+  z-index: 1;
+  font-size: 52px;
+  font-weight: 200;
+  letter-spacing: -2px;
+  color: white;
+  line-height: 1.1;
+  margin-bottom: 24px;
+}
+.cs-phone-lock-idle {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  color: rgba(255,255,255,0.35);
+  font-weight: 500;
+}
+.cs-phone-idle-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+}
+.cs-phone-lock-bottom {
+  position: absolute;
+  bottom: 24px;
+  left: 0; right: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 28px;
+  z-index: 1;
+}
+.cs-phone-lock-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.12);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cs-phone-lock-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* ── Pantalla de llamada activa ── */
+.cs-phone-call {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 52px;
+  overflow: hidden;
+}
+
+/* Anillos de pulso */
+@keyframes csPhoneRing {
+  0%   { transform: translate(-50%, -50%) scale(0.6); opacity: 0.7; }
+  100% { transform: translate(-50%, -50%) scale(1.8); opacity: 0; }
+}
+.cs-phone-ring {
+  position: absolute;
+  top: 140px;
+  left: 50%;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255,255,255,0.25);
+  animation: csPhoneRing 2.4s ease-out infinite;
+  pointer-events: none;
+}
+.cs-ring-a { animation-delay: 0s; }
+.cs-ring-b { animation-delay: 0.8s; }
+.cs-ring-c { animation-delay: 1.6s; }
+
+/* Avatar */
+.cs-phone-avatar {
+  position: relative;
+  z-index: 2;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: rgba(0,0,0,0.35);
+  border: 2px solid rgba(255,255,255,0.15);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+}
+.cs-phone-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 8px;
+  background: white;
+}
+/* Favicon (Google/DDG) — más pequeño, mayor padding para centrar */
+.cs-phone-avatar-img.cs-logo-favicon {
+  padding: 14px;
+  image-rendering: crisp-edges;
+}
+.cs-phone-avatar-letter {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  font-weight: 700;
+  color: white;
+}
+
+/* Caller info */
+.cs-phone-caller-name {
+  position: relative;
+  z-index: 2;
+  font-size: 16px;
+  font-weight: 700;
+  color: white;
+  text-align: center;
+  letter-spacing: -0.3px;
+  margin-bottom: 2px;
+  max-width: 190px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cs-phone-caller-number {
+  position: relative;
+  z-index: 2;
+  font-size: 10px;
+  color: rgba(255,255,255,0.55);
+  letter-spacing: 0.02em;
+  margin-bottom: 4px;
+}
+.cs-phone-call-status {
+  position: relative;
+  z-index: 2;
+  font-size: 10px;
+  color: rgba(255,255,255,0.5);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 2px;
+}
+.cs-phone-call-timer {
+  position: relative;
+  z-index: 2;
+  font-size: 22px;
+  font-weight: 200;
+  color: white;
+  letter-spacing: 2px;
+  margin-bottom: 6px;
+}
+
+/* Badge usuario */
+.cs-phone-user-badge {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9px;
+  color: rgba(255,255,255,0.45);
+  background: rgba(255,255,255,0.07);
+  border-radius: 12px;
+  padding: 3px 8px;
+  margin-bottom: 12px;
+  border: 1px solid rgba(255,255,255,0.08);
+}
+
+/* Controles */
+.cs-phone-controls {
+  position: absolute;
+  z-index: 2;
+  bottom: 28px;
+  left: 0; right: 0;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  padding: 0 20px;
+}
+.cs-phone-ctrl {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.cs-phone-ctrl span {
+  font-size: 9px;
+  color: rgba(255,255,255,0.5);
+  font-weight: 500;
+}
+.cs-phone-ctrl-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.12);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cs-phone-ctrl-icon svg {
+  width: 18px;
+  height: 18px;
+}
+.cs-phone-ctrl-end-btn .cs-phone-ctrl-icon {
+  background: #ef4444;
+  box-shadow: 0 4px 16px rgba(239,68,68,0.4);
+}
+
+/* ── Footer del widget ── */
+.cs-phone-footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(229,231,235,0.4);
+  height: 18px;
+}
+
+/* Indicador live pulsante */
+@keyframes csLivePulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.4; transform: scale(0.7); }
+}
+.cs-phone-live-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4ade80;
+  animation: csLivePulse 1.4s ease-in-out infinite;
+  box-shadow: 0 0 6px rgba(74,222,128,0.6);
+}
+
+/* ════════════════════════════════════════════════════════
+   MÓVIL — adaptar a cualquier pantalla, fluido tipo app
+   ════════════════════════════════════════════════════════ */
+html, body { overflow-x: clip; max-width: 100%; }
+* { -webkit-tap-highlight-color: transparent; }
+.cs-shell, .cs-main { min-width: 0; }
+img, svg, video, canvas { max-width: 100%; }
+
+@media (max-width: 768px) {
+  /* el widget del teléfono ya no se desborda a los lados */
+  .cs-phone-widget { padding: 18px 10px 10px; margin-top: 18px; width: 100%; }
+
+  /* topbar apilado: título arriba, My Account debajo a la derecha */
+  .cs-topbar { flex-wrap: wrap; min-height: 0; padding: 12px 14px; row-gap: 8px; }
+  .cs-only-chase-money-topbar { font-size: 20px; letter-spacing: 0.06em; order: 2; width: 100%; }
+  .cs-topbar .cs-user { order: 1; margin-left: auto; }
+
+  /* KPIs cómodos y legibles */
+  .cs-kpi.cs-kpi-usa-flag .value { font-size: 20px; }
+  .cs-kpi.cs-kpi-usa-flag .hint { font-size: 10px; }
+
+  /* targets táctiles más grandes en el nav */
+  .cs-nav a { min-height: 40px; }
+
+  /* el desplegable de My Account ocupa un ancho cómodo */
+  .cs-user > div[style*="position: absolute"],
+  .cs-user > div[style*="position:absolute"] { min-width: 200px; }
+}
+
+@media (max-width: 400px) {
+  .cs-phone-frame { transform: scale(0.86); transform-origin: top center; }
+  .cs-phone-widget { min-height: 480px; }
+  .cs-only-chase-money-topbar { font-size: 17px; }
+  .cs-kpis.cs-kpis-5 { gap: 8px; }
+}
+
+/* scroll fluido y sin “rebote” raro en iOS */
+@media (max-width: 768px) {
+  html { scroll-behavior: smooth; }
+  .cs-table { -webkit-overflow-scrolling: touch; }
+}

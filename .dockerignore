@@ -1,0 +1,45 @@
+# Archivos sensibles — nunca deben entrar en el contexto del build Docker
+.env
+.env.*
+*.env
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+*.jks
+secrets/
+credentials/
+
+# Bases de datos locales
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+logs/
+npm-debug.log*
+
+# Dependencias (se instalan dentro del contenedor)
+node_modules/
+dialer/node_modules/
+server/node_modules/
+
+# dialer/dist se incluye (pre-buildeado localmente, no se construye en Docker)
+
+# Archivos de desarrollo y docs
+*.bat
+*.ps1
+docs/
+
+# Archivos de CI / editor / sistema
+.git/
+.gitignore
+.gitattributes
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db

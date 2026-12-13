@@ -1,0 +1,345 @@
+const express = require('express');
+const router = express.Router();
+const db = require('../db');
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
+const { JWT_SECRET, JWT_EXPIRES_IN, isAdminUsername, isManagerUsername, safeError } = require('../config');
+const { checkAccountLockout, recordFailedLogin, resetLoginAttempts, validatePasswordStrength } = require('../middleware/security');
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+const { sendPasswordResetEmail } = require('../email');
+
+const RESET_TOKEN_EXPIRY_MS = 60 * 60 * 1000; // 1 hora
+
+const BACKUP_CODE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%&*';
+const BACKUP_CODE_LENGTH = 25;
+
+function generateBackupCode() {
+  const bytes = crypto.randomBytes(BACKUP_CODE_LENGTH);
+  let code = '';
+  for (let i = 0; i < BACKUP_CODE_LENGTH; i++) {
+    code += BACKUP_CODE_CHARS[bytes[i] % BACKUP_CODE_CHARS.length];
+  }
+  return code;
+}
+
+function normalizeUsername(val) {
+  return String(val || '').trim();
+}
+
+// Registro: solo admins con JWT válido pueden crear cuentas (registro público desactivado)
+router.post('/register', async (req, res) => {
+  // Verificar que quien llama sea un admin autenticado
+  const authHeader = req.headers['authorization'] || '';
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+  if (!token) {
+    return res.status(403).json({ ok: false, message: 'Registro público desactivado. Contacta al administrador.', error: 'Registro no disponible' });
+  }
+  let callerUsername = null;
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET);
+    callerUsername = decoded.username || decoded.user || null;
+  } catch {
+    return res.status(403).json({ ok: false, message: 'Token inválido.', error: 'Registro no disponible' });
+  }
+  if (!isAdminUsername(callerUsername)) {
+    return res.status(403).json({ ok: false, message: 'Registro público desactivado. Contacta al administrador.', error: 'Registro no disponible' });
+  }
+  const rawUsername = normalizeUsername(req.body?.username);
+  const rawPassword = String(req.body?.password || '').trim();
+  if (!rawUsername || !rawPassword) {
+    return res.status(400).json({ ok: false, message: 'Faltan datos', error: 'Faltan usuario o contraseña' });
+  }
+  if (rawUsername.length < 2) {
+    return res.status(400).json({ ok: false, message: 'Usuario muy corto', error: 'El usuario debe tener al menos 2 caracteres' });
+  }
+  if (rawUsername.length > 64) {
+    return res.status(400).json({ ok: false, message: 'Usuario demasiado largo', error: 'Máximo 64 caracteres' });
+  }
+  const pwError = validatePasswordStrength(rawPassword);
+  if (pwError) {
+    return res.status(400).json({ ok: false, message: pwError, error: pwError });
+  }
+  try {
+    // Comprobar si ya existe (insensible a mayúsculas) para devolver error claro
+    const exist = await db.pool.query(
+      'SELECT id FROM users WHERE LOWER(username) = LOWER($1)',
+      [rawUsername]
+    );
+    if (exist.rows.length > 0) {
+      return res.status(409).json({ ok: false, message: 'Usuario ya existe', error: 'Ese nombre de usuario ya está registrado' });
+    }
+    const passwordHash = await bcrypt.hash(rawPassword, 10);
+    const result = await db.pool.query(
+      'INSERT INTO users (username, password_hash) VALUES ($1, $2) RETURNING id, username, created_at',
+      [rawUsername, passwordHash]
+    );
+    const userId = result.rows[0].id;
+    const backupCode = generateBackupCode();
+    try {
+      const backupCodeHash = await bcrypt.hash(backupCode, 10);
+      await db.pool.query('UPDATE users SET backup_code_hash = $1 WHERE id = $2', [backupCodeHash, userId]);
+    } catch (updateErr) {
+      console.error('No se pudo guardar backup_code_hash (¿columna backup_code_hash existe en users?):', updateErr.message);
+    }
+    res.status(201).json({
+      ok: true,
+      user: result.rows[0],
+      message: 'Usuario creado',
+      backupCode,
+    });
+  } catch (err) {
+    const isDuplicateUser =
+      err.code === '23505' ||
+      (err.message && String(err.message).includes('UNIQUE constraint failed'));
+    if (isDuplicateUser) {
+      return res.status(409).json({ ok: false, message: 'Usuario ya existe', error: 'Ese nombre de usuario ya está registrado' });
+    }
+    console.error(err);
+    res.status(500).json({ ok: false, message: 'Error en el servidor', error: safeError(err) });
+  }
+});
+
+// Login: usuario y contraseña con trim; búsqueda insensible a mayúsculas
+router.post('/login', async (req, res) => {
+  const username = normalizeUsername(req.body?.username);
+  const password = String(req.body?.password || '').trim();
+  if (!username || !password) {
+    return res.status(400).json({ ok: false, message: 'Faltan datos', error: 'Faltan usuario o contraseña' });
+  }
+
+  /* ── Verificar hCaptcha (solo si HCAPTCHA_SECRET está configurado) ── */
+  const hcaptchaSecret = process.env.HCAPTCHA_SECRET;
+  if (hcaptchaSecret) {
+    const captchaToken = String(req.body?.captchaToken || '').trim();
+    if (!captchaToken) {
+      return res.status(400).json({ ok: false, error: 'Verificación de seguridad requerida.' });
+    }
+    try {
+      const verifyRes = await fetch('https://hcaptcha.com/siteverify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ secret: hcaptchaSecret, response: captchaToken }).toString(),
+      });
+      const verifyData = await verifyRes.json();
+      if (!verifyData.success) {
+        console.warn('[auth] hCaptcha falló:', verifyData['error-codes']);
+        return res.status(400).json({ ok: false, error: 'Verificación de seguridad inválida. Inténtalo de nuevo.' });
+      }
+    } catch (e) {
+      console.warn('[auth] hCaptcha API error (se permite continuar):', e.message);
+      // No bloquear login si la API de hCaptcha falla
+    }
+  }
+
+  // Lockout por username: bloquea la cuenta tras demasiados intentos fallidos
+  const lockout = checkAccountLockout(username);
+  if (lockout.locked) {
+    const minLeft = Math.ceil(lockout.remainingMs / 60000);
+    return res.status(429).json({
+      ok: false,
+      message: `Cuenta bloqueada temporalmente. Intenta de nuevo en ${minLeft} minuto${minLeft !== 1 ? 's' : ''}.`,
+      error: 'ACCOUNT_LOCKED',
+    });
+  }
+
+  try {
+    const result = await db.pool.query(
+      'SELECT id, username, password_hash, status FROM users WHERE LOWER(username) = LOWER($1)',
+      [username]
+    );
+    if (result.rows.length === 0) {
+      recordFailedLogin(username);
+      await sleep(400 + Math.floor(Math.random() * 500));
+      return res.status(401).json({ ok: false, message: 'Credenciales inválidas', error: 'Usuario o contraseña incorrectos' });
+    }
+    const user = result.rows[0];
+    const hash = user.password_hash;
+    if (!hash || typeof hash !== 'string') {
+      return res.status(500).json({ ok: false, message: 'Error en la cuenta', error: 'Contacta al soporte para restablecer tu contraseña' });
+    }
+    const match = await bcrypt.compare(password, hash);
+    if (!match) {
+      recordFailedLogin(username);
+      await sleep(400 + Math.floor(Math.random() * 500));
+      return res.status(401).json({ ok: false, message: 'Credenciales inválidas', error: 'Usuario o contraseña incorrectos' });
+    }
+    const st = String(user.status == null ? '' : user.status).trim().toLowerCase();
+    if (st === 'suspended') {
+      return res.status(403).json({
+        ok: false,
+        message: 'Tu cuenta está suspendida',
+        error: 'Contacta al administrador para reactivarla',
+        code: 'SUSPENDED',
+      });
+    }
+    // Login exitoso: limpiar contador de intentos fallidos
+    resetLoginAttempts(username);
+    const token = jwt.sign(
+      { userId: user.id, username: user.username },
+      JWT_SECRET,
+      { expiresIn: JWT_EXPIRES_IN || '7d' }
+    );
+    res.json({
+      ok: true,
+      token,
+      user: { id: user.id, username: user.username, isAdmin: isAdminUsername(user.username), isManager: isManagerUsername(user.username) },
+      message: 'OK',
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ ok: false, message: 'Error en el servidor', error: safeError(err) });
+  }
+});
+
+// Recuperar contraseña por correo: siempre responde 200 para no revelar si el email existe (anti-enumeración)
+router.post('/forgot-password', async (req, res) => {
+  const emailRaw = String(req.body?.email || '').trim();
+  const GENERIC_OK = 'Si existe una cuenta con ese correo, recibirás un enlace para restablecer tu contraseña.';
+  if (!emailRaw) {
+    return res.status(400).json({ ok: false, message: 'Indica tu correo electrónico' });
+  }
+  if (emailRaw.length > 254) {
+    return res.status(400).json({ ok: false, message: 'Correo no válido' });
+  }
+  try {
+    const isPg = !(process.env.USE_SQLITE === '1' || process.env.USE_SQLITE === 'true');
+    const emailNorm = emailRaw.toLowerCase();
+    const r = await db.pool.query(
+      `SELECT p.user_id, p.email, u.username
+       FROM user_profiles p
+       INNER JOIN users u ON u.id = p.user_id
+       WHERE LOWER(TRIM(p.email)) = $1 AND p.email IS NOT NULL AND TRIM(p.email) != ''`,
+      [emailNorm]
+    );
+    if (r.rows.length === 0) {
+      return res.status(200).json({ ok: true, message: GENERIC_OK });
+    }
+    const row = r.rows[0];
+    const userId = row.user_id;
+    const toEmail = row.email;
+    const userName = row.username || '';
+
+    // Limpiar tokens expirados previos de este usuario (evita acumulación infinita)
+    await db.pool.query(
+      'DELETE FROM password_reset_tokens WHERE user_id = $1',
+      [userId]
+    ).catch(() => {});
+
+    const token = crypto.randomBytes(32).toString('hex');
+    const expiresAt = new Date(Date.now() + RESET_TOKEN_EXPIRY_MS);
+    if (isPg) {
+      await db.pool.query(
+        'INSERT INTO password_reset_tokens (user_id, token, expires_at) VALUES ($1, $2, $3)',
+        [userId, token, expiresAt]
+      );
+    } else {
+      await db.pool.query(
+        'INSERT INTO password_reset_tokens (user_id, token, expires_at) VALUES ($1, $2, $3)',
+        [userId, token, expiresAt.toISOString()]
+      );
+    }
+
+    const { sent, error: mailError } = await sendPasswordResetEmail(toEmail, token, userName);
+    if (!sent) {
+      // Log interno SIN revelar al cliente que el correo existe (anti-enumeración).
+      // El fallo de envío no debe distinguirse del caso "email no encontrado".
+      console.error('[forgot-password] No se pudo enviar el correo:', mailError);
+    }
+
+    res.json({ ok: true, message: GENERIC_OK });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ ok: false, message: safeError(err) });
+  }
+});
+
+// Recuperar con código de respaldo (de un solo uso). Devuelve resetToken para que el cliente pida nueva contraseña.
+router.post('/verify-backup-code', async (req, res) => {
+  const username = normalizeUsername(req.body?.username);
+  const backupCode = String(req.body?.backupCode || req.body?.backup_code || '').trim();
+  if (!username || !backupCode) {
+    return res.status(400).json({ ok: false, message: 'Faltan usuario y código de respaldo' });
+  }
+  if (backupCode.length !== BACKUP_CODE_LENGTH) {
+    return res.status(400).json({ ok: false, message: 'El código debe tener 25 caracteres' });
+  }
+  try {
+    const r = await db.pool.query(
+      'SELECT id, backup_code_hash FROM users WHERE LOWER(username) = LOWER($1)',
+      [username]
+    );
+    if (r.rows.length === 0) {
+      return res.status(400).json({ ok: false, message: 'Usuario o código de respaldo incorrecto.' });
+    }
+    const row = r.rows[0];
+    if (!row.backup_code_hash) {
+      return res.status(400).json({ ok: false, message: 'Usuario o código de respaldo incorrecto.' });
+    }
+    const valid = await bcrypt.compare(backupCode, row.backup_code_hash);
+    if (!valid) {
+      return res.status(400).json({ ok: false, message: 'Usuario o código de respaldo incorrecto.' });
+    }
+    await db.pool.query('UPDATE users SET backup_code_hash = NULL WHERE id = $1', [row.id]);
+    // Limpiar tokens anteriores de este usuario antes de crear uno nuevo
+    await db.pool.query('DELETE FROM password_reset_tokens WHERE user_id = $1', [row.id]).catch(() => {});
+    const resetToken = crypto.randomBytes(32).toString('hex');
+    const expiresAt = new Date(Date.now() + RESET_TOKEN_EXPIRY_MS);
+    const isPg = !(process.env.USE_SQLITE === '1' || process.env.USE_SQLITE === 'true');
+    if (isPg) {
+      await db.pool.query(
+        'INSERT INTO password_reset_tokens (user_id, token, expires_at) VALUES ($1, $2, $3)',
+        [row.id, resetToken, expiresAt]
+      );
+    } else {
+      await db.pool.query(
+        'INSERT INTO password_reset_tokens (user_id, token, expires_at) VALUES ($1, $2, $3)',
+        [row.id, resetToken, expiresAt.toISOString()]
+      );
+    }
+    res.json({ ok: true, resetToken, message: 'Código válido. Establece tu nueva contraseña.' });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ ok: false, message: safeError(err) });
+  }
+});
+
+// Restablecer contraseña con el token recibido (por email o código de respaldo)
+router.post('/reset-password', async (req, res) => {
+  const token = String(req.body?.token || '').trim();
+  const newPassword = String(req.body?.password || '').trim();
+  if (!token || !newPassword) {
+    return res.status(400).json({ ok: false, message: 'Faltan token o nueva contraseña' });
+  }
+  if (newPassword.length > 128) {
+    return res.status(400).json({ ok: false, message: 'Contraseña demasiado larga' });
+  }
+  if (newPassword.length < 8) {
+    return res.status(400).json({ ok: false, message: 'La contraseña debe tener al menos 8 caracteres' });
+  }
+  try {
+    const now = new Date();
+    const isPg = !(process.env.USE_SQLITE === '1' || process.env.USE_SQLITE === 'true');
+    const expCompare = isPg ? now : now.toISOString();
+    const r = await db.pool.query(
+      'SELECT user_id FROM password_reset_tokens WHERE token = $1 AND expires_at > $2',
+      [token, expCompare]
+    );
+    if (r.rows.length === 0) {
+      return res.status(400).json({ ok: false, message: 'Enlace inválido o expirado' });
+    }
+    const userId = r.rows[0].user_id;
+    const passwordHash = await bcrypt.hash(newPassword, 10);
+    await db.pool.query('UPDATE users SET password_hash = $1 WHERE id = $2', [passwordHash, userId]);
+    await db.pool.query('DELETE FROM password_reset_tokens WHERE token = $1', [token]);
+    res.json({ ok: true, message: 'Contraseña actualizada. Ya puedes iniciar sesión' });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ ok: false, message: safeError(err) });
+  }
+});
+
+module.exports = router;

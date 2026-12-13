@@ -1,0 +1,162 @@
+/* ══════════════════════════════════════════
+   INSIGHTS — gráfica, línea de tiempo, llamada en vivo, skeletons, avisos,
+   tabla compacta y estados del escenario (en vivo / saldo bajo).
+══════════════════════════════════════════ */
+
+/* ── Fila de datos bajo el escenario ── */
+.cs-insights {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: clamp(16px, 2.2vw, 32px);
+  margin-top: 28px;
+}
+.cs-insight { padding: 20px; animation: dRise 640ms var(--d-ease-out) 700ms backwards; }
+.cs-insight .cs-section-head { margin-bottom: 14px; }
+.cs-insight h3 { margin: 0; }
+
+/* ── Gráfica ── */
+.cs-chart-readout { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-bottom: 8px; }
+.cs-chart-readout > div { display: grid; }
+.cs-chart-readout strong { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.cs-chart-readout span { color: var(--d-ink-3); font-size: 13px; }
+.cs-chart { position: relative; }
+.cs-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.cs-chart-grid { stroke: var(--d-line); stroke-width: 1; stroke-dasharray: 3 5; }
+.cs-chart-line {
+  stroke: var(--d-accent);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  filter: drop-shadow(0 0 6px rgba(249, 115, 22, 0.6));
+  animation: cDraw 1500ms cubic-bezier(0.22, 1, 0.36, 1) 760ms forwards;
+}
+.cs-chart-area { animation: cFade 900ms var(--d-ease-out) 1100ms backwards; }
+@keyframes cDraw { to { stroke-dashoffset: 0; } }
+@keyframes cFade { from { opacity: 0; } to { opacity: 1; } }
+.cs-chart-guide { stroke: var(--d-line-strong); stroke-width: 1; opacity: 0; transition: opacity 120ms; }
+.cs-chart-dot { fill: var(--d-accent-soft); stroke: var(--d-ground); stroke-width: 2; opacity: 0; transition: opacity 120ms; }
+.cs-chart-col:hover .cs-chart-guide,
+.cs-chart-col:hover .cs-chart-dot { opacity: 1; }
+.cs-chart-axis { display: flex; justify-content: space-between; margin-top: 6px; color: var(--d-ink-3); font-size: 12px; font-variant-numeric: tabular-nums; }
+.cs-chart-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--d-ink-3);
+  font-size: 14px;
+  pointer-events: none;
+}
+
+/* ── Línea de tiempo de hoy ── */
+.cs-timeline { display: grid; grid-template-columns: repeat(24, 1fr); gap: 3px; align-items: end; height: 120px; }
+.cs-timeline-col { display: flex; align-items: flex-end; height: 100%; border-radius: 3px; }
+.cs-timeline-col:hover { background: var(--d-surface-2); }
+.cs-timeline-bar {
+  display: block;
+  width: 100%;
+  border-radius: 3px 3px 1px 1px;
+  background: linear-gradient(180deg, var(--d-accent), #7f1d1d);
+  transform-origin: bottom;
+  animation: cRise 700ms var(--d-ease-out) 900ms backwards;
+}
+.cs-timeline-bar[data-has="0"] { background: var(--d-line); opacity: 0.8; }
+.cs-timeline-col.is-future .cs-timeline-bar { opacity: 0.35; }
+.cs-timeline-col.is-now .cs-timeline-bar { box-shadow: 0 0 10px rgba(249, 115, 22, 0.7); background: linear-gradient(180deg, var(--d-accent-soft), var(--d-accent)); }
+@keyframes cRise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.cs-timeline-axis { display: flex; justify-content: space-between; margin-top: 6px; color: var(--d-ink-3); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+/* ── Skeletons ── */
+.cs-skel {
+  display: block;
+  border-radius: 6px;
+  background: linear-gradient(100deg, var(--d-line) 30%, #3a3a3a 50%, var(--d-line) 70%);
+  background-size: 250% 100%;
+  animation: cShimmer 1.4s linear infinite;
+}
+@keyframes cShimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+.cs-skel-num { width: 56px; height: 28px; }
+.cs-skel-chart { height: 230px; }
+.cs-skel-timeline { height: 150px; }
+.cs-skel-rows { display: grid; gap: 12px; }
+.cs-skel-rows .cs-skel { height: 38px; }
+
+/* ── Llamada en vivo ── */
+.cs-live-card { border-color: rgba(220, 38, 38, 0.5); background: linear-gradient(180deg, rgba(220, 38, 38, 0.1), var(--d-surface) 60%); }
+.cs-live-tag { display: inline-flex; align-items: center; gap: 8px; color: #fca5a5; font-size: 13px; font-weight: 600; }
+.cs-live-tag .cs-live-dot { background: #ef4444; }
+.cs-live-tag .cs-live-dot::after { background: #ef4444; }
+.cs-live-number { margin-bottom: 14px; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.cs-live-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.cs-live-grid > div { display: grid; gap: 2px; padding: 10px; border: 1px solid var(--d-line); border-radius: 8px; background: var(--d-ground); }
+.cs-live-grid span { color: var(--d-ink-3); font-size: 12px; }
+.cs-live-grid strong { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ── Escenario: estado en vivo (teléfono al frente + halo rojo) ── */
+.cs-stage.is-live .cs-phone-sway { animation: none; transform: rotateY(0deg) rotateX(0deg); }
+.cs-stage.is-live .cs-phone-sway { scale: 1.2; transition: scale 600ms var(--d-ease-out); }
+.cs-stage .cs-phone-widget::before {
+  content: "";
+  position: absolute;
+  top: 10%;
+  left: 50%;
+  width: 460px;
+  height: 460px;
+  margin-left: -230px;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(220, 38, 38, 0.38), rgba(127, 29, 29, 0.14) 45%, transparent 70%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 600ms var(--d-ease-out);
+}
+.cs-stage.is-live .cs-phone-widget::before { opacity: 1; animation: cHalo 1.8s ease-in-out infinite; }
+@keyframes cHalo { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+.cs-stage.is-live .cs-phone-floor { background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.8), rgba(220, 38, 38, 0.3) 45%, transparent 72%); }
+
+/* Saldo bajo */
+.cs-kpi .hint.is-low { color: #fca5a5; }
+.cs-kpis-5 > .cs-kpi:last-child:has(.hint.is-low) { border-color: rgba(220, 38, 38, 0.55); }
+.cs-kpis-5 > .cs-kpi:last-child:has(.hint.is-low) .value { color: #fca5a5; }
+
+/* ── Avisos ── */
+.cs-toasts { position: fixed; right: 20px; bottom: 20px; z-index: 80; display: grid; gap: 10px; width: min(360px, calc(100vw - 32px)); pointer-events: none; }
+.cs-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--d-line-strong);
+  border-radius: 12px;
+  background: var(--d-surface);
+  color: var(--d-ink);
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  animation: cToast 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cs-toast svg { width: 20px; height: 20px; color: var(--d-accent); }
+.cs-toast.is-ok { border-color: rgba(74, 222, 128, 0.4); }
+.cs-toast.is-ok svg { color: var(--d-ok); }
+.cs-toast.is-warn { border-color: rgba(220, 38, 38, 0.5); }
+.cs-toast.is-warn svg { color: #fca5a5; }
+.cs-toast span { flex: 1; min-width: 0; }
+.cs-toast button { border: 0; background: transparent; color: var(--d-ink-3); font-size: 20px; line-height: 1; cursor: pointer; }
+.cs-toast button:hover { color: var(--d-ink); }
+@keyframes cToast { from { opacity: 0; transform: translate3d(24px, 0, 0) scale(0.96); } to { opacity: 1; transform: none; } }
+
+/* ── Tabla compacta ── */
+.cs-table.is-compact th, .cs-table.is-compact td { padding: 6px 10px; font-size: 12px; }
+.cs-table.is-compact .cs-tag { padding: 1px 8px; font-size: 11px; }
+.cs-link-btn[aria-pressed="true"] { border-color: var(--d-accent); color: var(--d-accent-soft); }
+
+@media (max-width: 1100px) {
+  .cs-insights { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-insight, .cs-chart-line, .cs-chart-area, .cs-timeline-bar, .cs-skel, .cs-toast,
+  .cs-stage.is-live .cs-phone-widget::before { animation: none !important; }
+  .cs-chart-line { stroke-dashoffset: 0; }
+}

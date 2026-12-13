@@ -1,0 +1,221 @@
+/* ══════════════════════════════════════════
+   TELÉFONO — objeto 3D real: grosor, titanio cepillado, bisel, vidrio con
+   reflejos que reaccionan a la inclinación (--tx/--ty en -1..1) y sombra de contacto.
+   Sobrescribe el bloque .cs-phone-* de index.css (se carga después).
+══════════════════════════════════════════ */
+
+.cs-phone-widget {
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  padding: 0;
+  animation: dRise 700ms var(--d-ease-out, cubic-bezier(0.23, 1, 0.32, 1)) 380ms backwards;
+}
+
+/* Escena: perspectiva con punto de fuga a la altura del teléfono */
+.cs-phone-perspective {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 360px;
+  height: 690px;
+  perspective: 1500px;
+  perspective-origin: 50% 38%;
+  filter: none;
+}
+.cs-phone-perspective:has(.cs-phone-frame.cs-phone-active) { filter: none; }
+
+/* Vaivén lento: el objeto "respira" aunque no haya mouse */
+.cs-phone-sway {
+  position: relative;
+  width: 270px;
+  height: 552px;
+  scale: 1.12;
+  transform-style: preserve-3d;
+  animation: pSway 11s ease-in-out infinite alternate;
+}
+@keyframes pSway {
+  from { transform: rotateY(-9deg) rotateX(2deg); }
+  to   { transform: rotateY(9deg) rotateX(-1deg); }
+}
+
+/* ── Cuerpo: titanio naranja cepillado ── */
+.cs-phone-frame {
+  width: 270px;
+  height: 552px;
+  border-radius: 56px;
+  transform-style: preserve-3d;
+  transform: rotateY(calc(var(--tx, 0) * 24deg)) rotateX(calc(var(--ty, 0) * -14deg));
+  transition: transform 380ms cubic-bezier(0.23, 1, 0.32, 1);
+  animation: pFloat 7s ease-in-out infinite;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 3px),
+    linear-gradient(135deg, #f2a468 0%, #c8642b 16%, #e98a4e 32%, #b4551f 50%, #d9783a 68%, #a24a1a 84%, #e8a06a 100%);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 236, 200, 0.75),
+    inset 0 -1.5px 0 rgba(70, 25, 5, 0.85),
+    inset 1.5px 0 0 rgba(255, 210, 150, 0.35),
+    inset -1.5px 0 0 rgba(50, 15, 0, 0.5);
+}
+.cs-phone-frame.cs-phone-active {
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 236, 200, 0.75),
+    inset 0 -1.5px 0 rgba(70, 25, 5, 0.85),
+    inset 1.5px 0 0 rgba(255, 210, 150, 0.35),
+    inset -1.5px 0 0 rgba(50, 15, 0, 0.5),
+    0 0 60px rgba(249, 115, 22, 0.25);
+}
+@keyframes pFloat {
+  0%, 100% { translate: 0 0; }
+  50%      { translate: 0 -8px; }
+}
+/* La franja de brillo del marco se mantiene, más sutil */
+.cs-phone-frame::before { opacity: 0.7; transform: translateZ(2px); }
+
+/* Grosor: 16 capas apiladas hacia atrás; cada una un poco más oscura */
+.cs-phone-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: 56px;
+  pointer-events: none;
+  transform: translateZ(calc(var(--n) * -1.7px));
+  background: color-mix(in srgb, #cf6d30 calc(100% - var(--n) * 4.2%), #2c1106);
+  box-shadow: inset 0 0 0 1px rgba(255, 205, 150, 0.22);
+}
+.cs-phone-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 56px;
+  transform: translateZ(-28px);
+  background: linear-gradient(160deg, #6b2f12, #2c1106);
+  pointer-events: none;
+}
+
+/* Botones laterales: pegados al canto del cuerpo */
+.cs-phone-btn-action,
+.cs-phone-btn-volu,
+.cs-phone-btn-vold,
+.cs-phone-btn-pwr { transform: translateZ(-11px); }
+
+/* ── Pantalla: bisel negro + vidrio ── */
+.cs-phone-island { transform: translate3d(-50%, 0, 1.5px); }
+.cs-phone-screen {
+  transform: translateZ(1px);
+  box-shadow:
+    0 0 0 3px #050505,
+    0 0 0 4px rgba(255, 255, 255, 0.06),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.95);
+}
+.cs-phone-screen-glare {
+  transform: translate3d(calc(var(--tx, 0) * -20px), 0, 2px);
+  transition: transform 380ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.cs-phone-home { transform: translate3d(-50%, 0, 1.5px); }
+
+/* Luz especular que se desliza por el vidrio según el ángulo */
+.cs-phone-light {
+  position: absolute;
+  top: 7px;
+  left: 6px;
+  right: 6px;
+  bottom: 7px;
+  border-radius: 51px;
+  z-index: 26;
+  pointer-events: none;
+  transform: translateZ(2.5px);
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(
+      380px circle at calc(50% + var(--tx, 0) * 70%) calc(26% + var(--ty, 0) * 60%),
+      rgba(255, 236, 214, 0.2),
+      transparent 60%
+    ),
+    linear-gradient(
+      calc(115deg + var(--tx, 0) * 25deg),
+      transparent 40%,
+      rgba(255, 255, 255, 0.07) 50%,
+      transparent 60%
+    );
+}
+
+/* ── Sombra de contacto sobre la superficie ── */
+.cs-phone-floor {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  width: 300px;
+  height: 40px;
+  margin-left: -150px;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at center, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.45) 40%, transparent 72%),
+    radial-gradient(ellipse at center, rgba(249, 115, 22, 0.2), transparent 70%);
+  filter: blur(8px);
+  transform: translateX(calc(var(--tx, 0) * -30px));
+  transition: transform 380ms cubic-bezier(0.23, 1, 0.32, 1);
+  animation: pFloor 7s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes pFloor {
+  0%, 100% { opacity: 1; scale: 1; }
+  50%      { opacity: 0.7; scale: 0.9; }
+}
+
+/* ── Pantalla de reposo ── */
+.cs-phone-lock-bg {
+  inset: -14px;
+  translate: calc(var(--tx, 0) * -8px) calc(var(--ty, 0) * -8px);
+  transition: translate 380ms cubic-bezier(0.23, 1, 0.32, 1);
+  background:
+    radial-gradient(ellipse 120% 70% at 18% 8%, rgba(249, 115, 22, 0.3) 0%, transparent 55%),
+    radial-gradient(ellipse 90% 60% at 85% 100%, rgba(249, 115, 22, 0.14) 0%, transparent 60%),
+    linear-gradient(178deg, #130a07 0%, #050303 100%);
+}
+.cs-phone-status {
+  position: absolute;
+  top: 18px;
+  left: 26px;
+  right: 24px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+}
+.cs-phone-status-icons { display: inline-flex; align-items: center; gap: 5px; }
+.cs-phone-lock-time {
+  font-weight: 300;
+  text-shadow: 0 2px 18px rgba(249, 115, 22, 0.35);
+  translate: calc(var(--tx, 0) * 5px) calc(var(--ty, 0) * 4px);
+  transition: translate 380ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.cs-phone-lock-card {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 76px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(14px);
+  translate: calc(var(--tx, 0) * 3px) calc(var(--ty, 0) * 2px);
+}
+.cs-phone-lock-card-label { font-size: 10px; font-weight: 500; letter-spacing: 0.02em; color: rgba(255, 255, 255, 0.6); }
+.cs-phone-lock-card-value { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: #fff; font-variant-numeric: tabular-nums; }
+.cs-phone-lock-bottom { bottom: 22px; }
+
+.cs-phone-footer { margin-top: 4px; }
+
+@media (max-width: 640px) {
+  .cs-phone-perspective { scale: 0.8; margin: -60px 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-phone-sway, .cs-phone-frame, .cs-phone-floor, .cs-phone-widget { animation: none !important; }
+}
