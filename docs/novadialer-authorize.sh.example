@@ -1,0 +1,41 @@
+#!/bin/bash
+# Copiar a /usr/local/bin/novadialer-authorize.sh (chmod 700, chown asterisk)
+# Preferir ENV (pone el dialplan): NOVADIALER_CALL_ID, NOVADIALER_SIP_USER, NOVADIALER_DEST
+# Fallback posicional: $1 sip, $2 dest, $3 call_id (si SHELL pierde args)
+#
+# Importante: el dialplan suele hacer CUT(AUTH_RES, ,1)="OK". Cualquier \r, \n, espacio
+# inicial o HTML de error hace que suene auth-incorrect (a menudo sustituido por voz "balance").
+
+SECRET="PON_NOVADIALER_BILLING_SECRET_IGUAL_QUE_RAILWAY"
+API_URL="${NOVADIALER_AUTHORIZE_URL:-https://www.novadialer.us/api/asterisk-billing/authorize}"
+
+CID="${NOVADIALER_CALL_ID:-$3}"
+U="${NOVADIALER_SIP_USER:-$1}"
+D="${NOVADIALER_DEST:-$2}"
+
+if [ -z "$CID" ]; then
+  echo "DENY"
+  exit 0
+fi
+if [ -z "$U" ] || [ -z "$D" ]; then
+  echo "DENY"
+  exit 0
+fi
+
+RAW=$(/usr/bin/curl -sS --compressed --max-time 20 -X POST "$API_URL" \
+  -H "Content-Type: application/json" \
+  -H "X-NovaDialer-Secret: ${SECRET}" \
+  -d "{\"sip_username\":\"${U}\",\"destination\":\"${D}\",\"call_id\":\"${CID}\"}" 2>/dev/null) || RAW=""
+
+# Una sola línea, sin CR/LF ni espacios extremos (Asterisk CUT es quisquilloso)
+NORM=$(printf '%s' "$RAW" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+FIRST="${NORM%% *}"
+
+if [ "$FIRST" = "OK" ]; then
+  echo "$NORM"
+elif [ "$NORM" = "DENY" ] || [ "$FIRST" = "DENY" ]; then
+  echo "DENY"
+else
+  # Vacío, HTML, JSON (429, etc.) → forzar DENY coherente (mejor que string raro al dialplan)
+  echo "DENY"
+fi

@@ -23,7 +23,7 @@
 
 set -euo pipefail
 
-REPO_RAW="https://raw.githubusercontent.com/Notprivacy/NovaDialer-/main"
+REPO_RAW="https://raw.githubusercontent.com/pelukadollar-lang/novadialer/main"
 
 # ---- Parseo de flags ----
 SYNC_SECRET="${ASTERISK_SYNC_SECRET:-}"
@@ -31,7 +31,7 @@ BILLING_SECRET="${NOVADIALER_BILLING_SECRET:-}"
 TRUNK_HOST="${TRUNK_HOST:-}"
 TRUNK_USER="${TRUNK_USER:-}"
 TRUNK_PASS="${TRUNK_PASS:-}"
-API_BASE="${NOVADIALER_API_BASE:-https://www.novadialer.us}"
+API_BASE="${NOVADIALER_API_BASE:-https://novadialer-production.up.railway.app}"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -130,6 +130,7 @@ sed -i \
   /usr/local/bin/novadialer-authorize.sh
 sed -i \
   -e "s#PON_EL_MISMO_SECRETO_QUE_RAILWAY#${BILLING_SECRET}#" \
+  -e "s#https://www.novadialer.us#${API_BASE}#" \
   /usr/local/bin/novadialer-finalize.sh
 chmod 755 /usr/local/bin/novadialer-authorize.sh /usr/local/bin/novadialer-finalize.sh
 
