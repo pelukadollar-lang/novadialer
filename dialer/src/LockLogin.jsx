@@ -87,6 +87,8 @@ export default function LockLogin({ onLogin, onClassic }) {
   const [engaged, setEngaged] = useState(false); // las ruedas "salen" de la pantalla y el resto se desenfoca
   const engTimer = useRef(null);
   const [captchaToken, setCaptchaToken] = useState('');
+  const [username, setUsername] = useState('');
+  const userRef = useRef('');
   const [k, setK] = useState(() => Math.max(window.innerWidth / 1440, window.innerHeight / 900));
   const net = useNetwork();
 
@@ -229,15 +231,15 @@ export default function LockLogin({ onLogin, onClassic }) {
     fetch(`${API}/auth/login-code`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code, captchaToken: captchaRef.current }),
+      body: JSON.stringify({ username: userRef.current.trim(), code, captchaToken: captchaRef.current }),
     })
       .then(async (res) => {
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.token && data.user) return { ok: true, token: data.token, user: data.user };
-        let msg = data.message || data.error || 'Combinación incorrecta';
+        let msg = data.message || data.error || 'Credenciales incorrectas';
         if (res.status === 429) msg = data.message || 'Demasiados intentos. Espera unos minutos.';
         else if (res.status >= 500) msg = 'El servidor está reiniciando, intenta de nuevo en unos segundos.';
-        else if (res.status === 401 || data.error === 'BAD_CODE') msg = 'Combinación incorrecta';
+        else if (res.status === 401 || data.error === 'BAD_CODE') msg = 'Credenciales incorrectas';
         return { ok: false, msg };
       })
       .catch(() => ({ ok: false, msg: 'El servidor no responde. Intenta en unos segundos.' }))
@@ -248,6 +250,12 @@ export default function LockLogin({ onLogin, onClassic }) {
     if (e && e.preventDefault) e.preventDefault();
     snd.ensure();
     if (phase !== 'idle') return;
+    if (!userRef.current.trim()) {
+      setError('Escribe tu usuario.');
+      setShake(true); later(() => setShake(false), 500);
+      snd.beep(220, 0, 0.18, 0.12, 'square');
+      return;
+    }
     if (!captchaRef.current) {
       setError('Completa la verificación de seguridad.');
       setShake(true); later(() => setShake(false), 500);
@@ -293,6 +301,20 @@ export default function LockLogin({ onLogin, onClassic }) {
           <rect x="3" y="10" width="18" height="11" rx="2" />
           <path d="M7 10V7a5 5 0 0 1 10 0v3" style={{ transformOrigin: '12px 10px', transition: 'transform 0.35s cubic-bezier(0.34,1.56,0.64,1)', transform: touched ? 'translateY(-2px) rotate(-12deg)' : 'none' }} />
         </svg>
+
+        <input
+          className="lk-user"
+          type="text"
+          placeholder="Usuario"
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
+          maxLength={64}
+          value={username}
+          onChange={(e) => { setUsername(e.target.value); userRef.current = e.target.value; if (error) setError(''); }}
+          disabled={phase !== 'idle'}
+          aria-label="Usuario"
+        />
 
         <div className="lk-bezel" onPointerEnter={() => { hover.current = true; engage(); }} onPointerLeave={() => { hover.current = false; release(); }} onFocus={engage} onBlur={() => { if (!hover.current) release(); }}><div className="lk-recess"><div className="lk-lock-row">
           {steps.map((s, i) => (

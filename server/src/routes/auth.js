@@ -254,32 +254,62 @@ router.post('/login', async (req, res) => {
 });
 
 // Login con las 5 ruedas (solo el código identifica la cuenta)
+// Bloqueo por cuenta (usuario + código): evita adivinar el código de una cuenta concreta.
+const _acctFails = new Map();
+const ACCT_MAX = process.env.NODE_ENV === 'production' ? 5 : 50;
+const ACCT_LOCK_MS = process.env.NODE_ENV === 'production' ? 15 * 60 * 1000 : 30 * 1000;
+function acctLocked(key) {
+  const e = _acctFails.get(key);
+  if (e && e.until && e.until > Date.now()) return e.until - Date.now();
+  if (e && e.until && e.until <= Date.now()) _acctFails.delete(key);
+  return 0;
+}
+function acctFail(key) {
+  const e = _acctFails.get(key) || { n: 0, until: 0 };
+  e.n += 1;
+  if (e.n >= ACCT_MAX) { e.until = Date.now() + ACCT_LOCK_MS; e.n = 0; }
+  _acctFails.set(key, e);
+}
+
 router.post('/login-code', codeLoginLimiter, async (req, res) => {
   const ip = req.ip || req.socket?.remoteAddress || 'unknown';
   const code = String(req.body?.code || '').trim();
+  const username = String(req.body?.username || '').trim().slice(0, 64);
+  const BAD = { ok: false, error: 'BAD_CODE', message: 'Credenciales incorrectas' };
   const lock = checkCodeLock(ip);
   if (lock.locked) {
     const minLeft = Math.ceil(lock.remainingMs / 60000);
     return res.status(429).json({ ok: false, error: 'CODE_LOCKED', message: `Demasiados intentos. Intenta de nuevo en ${minLeft} minuto${minLeft !== 1 ? 's' : ''}.` });
   }
-  if (!/^\d{6}$/.test(code)) {
-    return res.status(400).json({ ok: false, error: 'BAD_CODE', message: 'Combinación incorrecta' });
+  if (!username || !/^\d{6}$/.test(code)) {
+    return res.status(400).json(BAD);
+  }
+  const key = username.toLowerCase();
+  const left = acctLocked(key);
+  if (left > 0) {
+    const minLeft = Math.ceil(left / 60000);
+    return res.status(429).json({ ok: false, error: 'CODE_LOCKED', message: `Cuenta bloqueada temporalmente. Intenta de nuevo en ${minLeft} minuto${minLeft !== 1 ? 's' : ''}.` });
   }
   const capErr = await checkCaptcha(req);
   if (capErr) return res.status(400).json({ ok: false, error: capErr, message: capErr });
   try {
-    const r = await db.pool.query('SELECT id, username, status FROM users WHERE access_code_lookup = $1', [accessCodeLookup(code)]);
-    if (r.rows.length === 0) {
-      recordCodeFail(ip);
-      await sleep(500 + Math.floor(Math.random() * 400) + globalCodePenaltyMs());
-      return res.status(401).json({ ok: false, error: 'BAD_CODE', message: 'Combinación incorrecta' });
-    }
+    const r = await db.pool.query('SELECT id, username, status, access_code_lookup FROM users WHERE LOWER(username) = LOWER($1)', [username]);
     const user = r.rows[0];
+    const given = Buffer.from(accessCodeLookup(code));
+    const stored = Buffer.from(String(user?.access_code_lookup || accessCodeLookup('x' + code)));
+    const ok = !!user && given.length === stored.length && crypto.timingSafeEqual(given, stored);
+    if (!ok) {
+      recordCodeFail(ip);
+      acctFail(key);
+      await sleep(500 + Math.floor(Math.random() * 400) + globalCodePenaltyMs());
+      return res.status(401).json(BAD);
+    }
     const st = String(user.status == null ? '' : user.status).trim().toLowerCase();
     if (st === 'suspended') {
       return res.status(403).json({ ok: false, error: 'Contacta al administrador para reactivarla', message: 'Tu cuenta está suspendida', code: 'SUSPENDED' });
     }
     resetCodeFails(ip);
+    _acctFails.delete(key);
     const token = jwt.sign({ userId: user.id, username: user.username }, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN || '7d' });
     res.json({
       ok: true,
