@@ -273,15 +273,16 @@ export default function LockLogin({ onLogin, onClassic }) {
       .then((r) => { if (run.current.id !== id) return; run.current.result = r; settle(id); });
   };
 
-  /* Entrada automática: usuario escrito + las 6 ruedas tocadas + 1.2 s sin moverlas.
+  /* Entrada automática: usuario escrito + al menos 3 ruedas movidas + 1.5 s sin moverlas
+     (las ruedas en 0 no hace falta tocarlas: el código puede llevar ceros).
      No reintenta la misma combinación si ya falló (evita bloquear la cuenta). */
   useEffect(() => {
-    if (phase !== 'idle' || !username.trim() || moved.current.size < 6) return undefined;
+    if (phase !== 'idle' || !username.trim() || moved.current.size < 3) return undefined;
     if (needCaptcha && !captchaRef.current) return undefined;
     const code = steps.map(mod10).join('');
     const key = username.trim().toLowerCase() + '|' + code;
     if (key === lastTry.current) return undefined;
-    const t = setTimeout(() => { lastTry.current = key; startAuth(code); }, 1200);
+    const t = setTimeout(() => { lastTry.current = key; startAuth(code); }, 1500);
     return () => clearTimeout(t);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [steps, username, phase, needCaptcha, captchaToken]);
