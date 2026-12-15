@@ -276,13 +276,14 @@ export default function LockLogin({ onLogin, onClassic }) {
   /* Entrada automática: usuario escrito + al menos 3 ruedas movidas + 1.5 s sin moverlas
      (las ruedas en 0 no hace falta tocarlas: el código puede llevar ceros).
      No reintenta la misma combinación si ya falló (evita bloquear la cuenta). */
+  const [armId, setArmId] = useState(0); // >0 mientras la entrada automática está "armándose"
   useEffect(() => {
-    if (phase !== 'idle' || !username.trim() || moved.current.size < 3) return undefined;
-    if (needCaptcha && !captchaRef.current) return undefined;
+    const ready = phase === 'idle' && username.trim() && moved.current.size >= 3 && !(needCaptcha && !captchaRef.current);
     const code = steps.map(mod10).join('');
     const key = username.trim().toLowerCase() + '|' + code;
-    if (key === lastTry.current) return undefined;
-    const t = setTimeout(() => { lastTry.current = key; startAuth(code); }, 1500);
+    if (!ready || key === lastTry.current) { setArmId(0); return undefined; }
+    setArmId((n) => n + 1);
+    const t = setTimeout(() => { lastTry.current = key; snd.tick(); startAuth(code); setArmId(0); }, 1500);
     return () => clearTimeout(t);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [steps, username, phase, needCaptcha, captchaToken]);
@@ -337,7 +338,7 @@ export default function LockLogin({ onLogin, onClassic }) {
       <form className={`lk-form${shake ? ' lk-shake' : ''}`} onSubmit={onEnter} noValidate>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" aria-hidden="true" style={{ filter: 'drop-shadow(0 1px 3px rgba(0,0,0,0.9))' }}>
           <rect x="3" y="10" width="18" height="11" rx="2" />
-          <path d="M7 10V7a5 5 0 0 1 10 0v3" style={{ transformOrigin: '12px 10px', transition: 'transform 0.35s cubic-bezier(0.34,1.56,0.64,1)', transform: touched ? 'translateY(-2px) rotate(-12deg)' : 'none' }} />
+          <path key={armId} d="M7 10V7a5 5 0 0 1 10 0v3" style={{ transformOrigin: '12px 10px', transition: 'transform 0.35s cubic-bezier(0.34,1.56,0.64,1)', transform: touched ? 'translateY(-2px) rotate(-12deg)' : 'none', ...(armId > 0 ? { animation: 'lk-shackle-close 1.5s cubic-bezier(.5,0,.9,.6) forwards' } : null) }} />
         </svg>
 
         <input
@@ -355,7 +356,7 @@ export default function LockLogin({ onLogin, onClassic }) {
           aria-label="Usuario"
         />
 
-        <div className="lk-bezel" onPointerEnter={() => { hover.current = true; engage(); }} onPointerLeave={() => { hover.current = false; release(); }} onFocus={engage} onBlur={() => { if (!hover.current) release(); }}><div className="lk-recess"><div className="lk-lock-row">
+        <div className="lk-bezel" onPointerEnter={() => { hover.current = true; engage(); }} onPointerLeave={() => { hover.current = false; release(); }} onFocus={engage} onBlur={() => { if (!hover.current) release(); }}>{armId > 0 && <i key={armId} className="lk-sweep" aria-hidden />}<div className="lk-recess"><div className="lk-lock-row">
           {steps.map((s, i) => (
             <div key={i} className={spin[i] ? 'lk-wheel is-spin' : 'lk-wheel'}>
               <button type="button" tabIndex={-1} className="lk-wheel-arrow" onClick={() => bump(i, 1)} aria-label="Subir dígito">▲</button>

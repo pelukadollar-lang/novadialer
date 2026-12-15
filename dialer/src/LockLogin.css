@@ -129,7 +129,6 @@
 .lk-err{ color:#fca5a5; }
 .lk-back{ position:fixed; top:16px; left:16px; z-index:50; padding:8px 14px; border-radius:999px; border:1px solid rgba(255,255,255,0.3); background:rgba(0,0,0,0.55); color:#fff; font:inherit; font-size:13px; cursor:pointer; backdrop-filter:blur(6px); }
 .lk-back:hover{ background:rgba(255,255,255,0.15); }
-@media (prefers-reduced-motion: reduce){ .lk-form.lk-shake{ animation:none; } }
 
 /* ═══ Enfoque: al usar las ruedas salen de la pantalla y el resto se desenfoca ═══ */
 .lk-bg { transition: filter 0.55s ease, transform 0.7s cubic-bezier(0.2,0.8,0.2,1); }
@@ -147,9 +146,13 @@
 .lk-engaged .lk-wheel-window { box-shadow: 0 16px 30px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.18); }
 .lk-engaged .lk-wheel-arrow { color: rgba(255,255,255,0.85); }
 @media (max-width: 520px) { .lk-engaged .lk-bezel { transform: perspective(1000px) translateZ(50px) rotateX(-4deg) scale(1.12); } }
-@media (prefers-reduced-motion: reduce) { .lk-bezel, .lk-bg { transition: none; } }
 
 .lk-user{ width:260px; box-sizing:border-box; padding:12px 16px; border-radius:999px; border:1.5px solid rgba(255,255,255,0.55); background:rgba(0,0,0,0.5); backdrop-filter:blur(8px); color:#fff; font:500 15px 'Inter',system-ui,sans-serif; letter-spacing:0.04em; text-align:center; outline:none; transition:border-color .25s ease, box-shadow .25s ease, filter .45s ease, opacity .45s ease; }
 .lk-user::placeholder{ color:rgba(255,255,255,0.5); }
 .lk-user:focus{ border-color:#67e8f9; box-shadow:0 0 0 3px rgba(103,232,249,0.22); }
 .lk-engaged .lk-user{ filter:blur(2.5px); opacity:.5; }
+
+@keyframes lk-shackle-close { 0% { transform: translateY(-2px) rotate(-12deg); } 85% { transform: translateY(-1px) rotate(-3deg); } 100% { transform: translateY(0) rotate(0deg); } }
+@keyframes lk-sweep-move { from { left: -16%; } to { left: 106%; } }
+.lk-sweep { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; overflow: hidden; z-index: 4; }
+.lk-sweep::before { content: ''; position: absolute; top: -4%; bottom: -4%; left: -16%; width: 15%; background: linear-gradient(90deg, rgba(103,232,249,0) 0%, rgba(103,232,249,0.55) 55%, rgba(224,251,255,0.95) 85%, rgba(103,232,249,0) 100%); filter: blur(1.5px); mix-blend-mode: screen; box-shadow: 0 0 22px 6px rgba(34,211,238,0.55); animation: lk-sweep-move 1.5s linear forwards; }
