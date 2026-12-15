@@ -105,6 +105,14 @@ export default function LockLogin({ onLogin, onClassic }) {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
+  /* El navegador solo deja sonar el audio tras un gesto real (clic, tecla, toque): la rueda del ratón no cuenta */
+  useEffect(() => {
+    const unlock = () => snd.ensure();
+    const evs = ['pointerdown', 'keydown', 'touchstart', 'mousedown'];
+    evs.forEach((e) => window.addEventListener(e, unlock, { passive: true }));
+    return () => evs.forEach((e) => window.removeEventListener(e, unlock));
+  }, []);
+
   /* hCaptcha (mismos callbacks globales que la pantalla clásica) */
   useEffect(() => {
     window._hcaptchaCallback = (t) => setCaptchaToken(t);
@@ -299,14 +307,14 @@ export default function LockLogin({ onLogin, onClassic }) {
                   }
                 }}
                 onPointerDown={(e) => {
-                  if (e.pointerType === 'mouse') return;
+                  if (e.pointerType === 'mouse' && e.button !== 0) return;
                   const st = { y: e.clientY, acc: 0 };
                   const move = (ev) => {
                     st.acc += st.y - ev.clientY; st.y = ev.clientY;
-                    while (Math.abs(st.acc) >= 26) { bump(i, st.acc > 0 ? -1 : 1); st.acc -= Math.sign(st.acc) * 26; }
+                    while (Math.abs(st.acc) >= 22) { bump(i, st.acc > 0 ? 1 : -1); st.acc -= Math.sign(st.acc) * 22; }
                   };
-                  const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
-                  window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+                  const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
+                  window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
                 }}
               >
                 <div className="lk-cyl" style={{ transform: `translateZ(-37px) rotateX(${s * 36}deg)` }}>

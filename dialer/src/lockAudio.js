@@ -45,10 +45,11 @@ function clickBurst(c, when, level, pitch) {
 }
 
 /* Un "clic" de rueda: doble golpe metálico seco */
-export function tick() {
+export function tick(retry = true) {
   const c = ensure();
   if (!c) return;
   try {
+    if (c.state !== 'running') { if (retry) c.resume().then(() => tick(false)).catch(() => {}); return; }
     const t = c.currentTime;
     const pitch = 1 + (Math.random() - 0.5) * 0.14;
     clickBurst(c, t, 0.95, pitch);

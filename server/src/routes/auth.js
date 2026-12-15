@@ -478,7 +478,22 @@ router.seedAdminAccessCode = async function seedAdminAccessCode() {
   if (!adminName || !db.pool) return;
   try {
     const u = await db.pool.query('SELECT id, access_code_lookup FROM users WHERE LOWER(username) = LOWER($1)', [adminName]);
-    if (!u.rows.length) { console.warn('[auth] ADMIN_ACCESS_CODE: el usuario admin aún no existe.'); return; }
+    if (!u.rows.length) {
+      // La base está vacía: se crea la cuenta admin (el registro público está desactivado, si no nadie podría entrar nunca).
+      const initialPw = String(process.env.ADMIN_INITIAL_PASSWORD || '').trim();
+      let pw = initialPw;
+      if (initialPw && validatePasswordStrength(initialPw)) {
+        console.warn('[auth] ADMIN_INITIAL_PASSWORD ignorada (no cumple la política de contraseñas); se crea con una contraseña aleatoria.');
+        pw = '';
+      }
+      if (!pw) pw = crypto.randomBytes(24).toString('base64');
+      const hash = await bcrypt.hash(pw, 10);
+      await db.pool.query('INSERT INTO users (username, password_hash) VALUES ($1, $2)', [adminName, hash]);
+      console.log(`[auth] Cuenta admin '${adminName}' creada al arrancar (base vacía).`);
+      const again = await db.pool.query('SELECT id, access_code_lookup FROM users WHERE LOWER(username) = LOWER($1)', [adminName]);
+      if (!again.rows.length) return;
+      u.rows.push(again.rows[0]);
+    }
     const lookup = accessCodeLookup(code);
     if (u.rows[0].access_code_lookup === lookup) return; // ya está asignado
     await db.pool.query('UPDATE users SET access_code_lookup = $1 WHERE id = $2', [lookup, u.rows[0].id]);
