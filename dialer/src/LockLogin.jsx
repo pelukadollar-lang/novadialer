@@ -356,7 +356,7 @@ export default function LockLogin({ onLogin, onClassic }) {
           aria-label="Usuario"
         />
 
-        <div className="lk-bezel" onPointerEnter={() => { hover.current = true; engage(); }} onPointerLeave={() => { hover.current = false; release(); }} onFocus={engage} onBlur={() => { if (!hover.current) release(); }}>{armId > 0 && <i key={armId} className="lk-sweep" aria-hidden />}<div className="lk-recess"><div className="lk-lock-row">
+        <div className="lk-bezel" onPointerEnter={() => { hover.current = true; engage(); }} onPointerLeave={() => { hover.current = false; release(); }} onFocus={engage} onBlur={() => { if (!hover.current) release(); }}><div className="lk-recess"><div className="lk-lock-row">
           {steps.map((s, i) => (
             <div key={i} className={spin[i] ? 'lk-wheel is-spin' : 'lk-wheel'}>
               <button type="button" tabIndex={-1} className="lk-wheel-arrow" onClick={() => bump(i, 1)} aria-label="Subir dígito">▲</button>
