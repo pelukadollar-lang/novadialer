@@ -132,6 +132,49 @@ function resetLoginAttempts(username) {
   if (key) _loginAttempts.delete(key);
 }
 
+
+// =============================================================================
+// LOGIN POR CÓDIGO DE 5 DÍGITOS (candado): solo 100.000 combinaciones, así que el freno es estricto
+// =============================================================================
+const codeLoginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: isProd ? 20 : 200,
+  message: { ok: false, message: 'Demasiados intentos. Espera 15 minutos.', error: 'CODE_RATE_LIMIT' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+const _codeFails = new Map(); // ip -> { count, lockedUntil, last }
+const CODE_MAX_FAILS = isProd ? 6 : 50;
+const CODE_LOCK_MS = isProd ? 30 * 60 * 1000 : 30 * 1000;
+const CODE_WINDOW_MS = 30 * 60 * 1000;
+let _globalCodeFails = [];
+setInterval(() => {
+  const now = Date.now();
+  for (const [k, v] of _codeFails.entries()) if (v.lockedUntil < now && v.last < now - CODE_WINDOW_MS) _codeFails.delete(k);
+  _globalCodeFails = _globalCodeFails.filter((t) => t > now - 10 * 60 * 1000);
+}, 5 * 60 * 1000);
+function checkCodeLock(ip) {
+  const rec = _codeFails.get(ip);
+  const now = Date.now();
+  if (rec && rec.lockedUntil > now) return { locked: true, remainingMs: rec.lockedUntil - now };
+  return { locked: false };
+}
+function recordCodeFail(ip) {
+  const now = Date.now();
+  const rec = _codeFails.get(ip) || { count: 0, lockedUntil: 0, last: 0 };
+  if (rec.last < now - CODE_WINDOW_MS && rec.lockedUntil < now) rec.count = 0;
+  rec.count += 1; rec.last = now;
+  if (rec.count >= CODE_MAX_FAILS) { rec.lockedUntil = now + CODE_LOCK_MS; rec.count = 0; console.warn('[security] IP bloqueada por códigos fallidos:', ip); }
+  _codeFails.set(ip, rec);
+  _globalCodeFails.push(now);
+}
+function resetCodeFails(ip) { _codeFails.delete(ip); }
+/** Retardo extra si todo el sistema recibe muchos códigos fallidos (ataque distribuido). */
+function globalCodePenaltyMs() {
+  const n = _globalCodeFails.length;
+  return n > 300 ? 3000 : n > 100 ? 1500 : 0;
+}
+
 // =============================================================================
 // VALIDACIÓN DE CONTRASEÑA: complejidad mínima
 // =============================================================================
@@ -241,6 +284,12 @@ module.exports = {
   checkAccountLockout,
   recordFailedLogin,
   resetLoginAttempts,
+  // Login por código de 5 dígitos
+  codeLoginLimiter,
+  checkCodeLock,
+  recordCodeFail,
+  resetCodeFails,
+  globalCodePenaltyMs,
   // Validación de contraseña
   validatePasswordStrength,
   // Scanner ban

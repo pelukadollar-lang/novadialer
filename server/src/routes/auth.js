@@ -5,7 +5,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const { JWT_SECRET, JWT_EXPIRES_IN, isAdminUsername, isManagerUsername, safeError } = require('../config');
-const { checkAccountLockout, recordFailedLogin, resetLoginAttempts, validatePasswordStrength } = require('../middleware/security');
+const { checkAccountLockout, recordFailedLogin, resetLoginAttempts, validatePasswordStrength, codeLoginLimiter, checkCodeLock, recordCodeFail, resetCodeFails, globalCodePenaltyMs } = require('../middleware/security');
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -24,6 +24,55 @@ function generateBackupCode() {
     code += BACKUP_CODE_CHARS[bytes[i] % BACKUP_CODE_CHARS.length];
   }
   return code;
+}
+
+
+/* ── Código de acceso de 5 dígitos (las ruedas del candado) ──
+   Solo se guarda un HMAC (access_code_lookup); el código en claro se muestra UNA vez al generarlo. */
+function accessCodeLookup(code) {
+  const pepper = process.env.ACCESS_CODE_PEPPER || JWT_SECRET;
+  return crypto.createHmac('sha256', String(pepper)).update('access-code:' + String(code)).digest('hex');
+}
+function isUniqueViolation(err) {
+  return err && (err.code === '23505' || (err.message && String(err.message).includes('UNIQUE constraint failed')));
+}
+/** Genera un código libre (único entre usuarios) y lo asigna. Devuelve el código en claro. */
+async function assignAccessCode(userId) {
+  for (let i = 0; i < 40; i++) {
+    const code = String(crypto.randomInt(0, 100000)).padStart(5, '0');
+    try {
+      await db.pool.query('UPDATE users SET access_code_lookup = $1 WHERE id = $2', [accessCodeLookup(code), userId]);
+      return code;
+    } catch (err) {
+      if (!isUniqueViolation(err)) throw err;
+    }
+  }
+  throw new Error('No se pudo generar un código libre');
+}
+function tokenFromReq(req) {
+  const h = req.headers['authorization'] || '';
+  const t = h.startsWith('Bearer ') ? h.slice(7) : null;
+  if (!t) return null;
+  try { return jwt.verify(t, JWT_SECRET); } catch { return null; }
+}
+/** hCaptcha (solo si HCAPTCHA_SECRET está configurado). Devuelve null si OK o un mensaje de error. */
+async function checkCaptcha(req) {
+  const secret = process.env.HCAPTCHA_SECRET;
+  if (!secret) return null;
+  const captchaToken = String(req.body?.captchaToken || '').trim();
+  if (!captchaToken) return 'Verificación de seguridad requerida.';
+  try {
+    const r = await fetch('https://hcaptcha.com/siteverify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ secret, response: captchaToken }).toString(),
+    });
+    const d = await r.json();
+    if (!d.success) return 'Verificación de seguridad inválida. Inténtalo de nuevo.';
+  } catch (e) {
+    console.warn('[auth] hCaptcha API error (se permite continuar):', e.message);
+  }
+  return null;
 }
 
 function normalizeUsername(val) {
@@ -85,11 +134,14 @@ router.post('/register', async (req, res) => {
     } catch (updateErr) {
       console.error('No se pudo guardar backup_code_hash (¿columna backup_code_hash existe en users?):', updateErr.message);
     }
+    let accessCode = null;
+    try { accessCode = await assignAccessCode(userId); } catch (e) { console.error('No se pudo asignar access code:', e.message); }
     res.status(201).json({
       ok: true,
       user: result.rows[0],
       message: 'Usuario creado',
       backupCode,
+      accessCode,
     });
   } catch (err) {
     const isDuplicateUser =
@@ -148,7 +200,7 @@ router.post('/login', async (req, res) => {
 
   try {
     const result = await db.pool.query(
-      'SELECT id, username, password_hash, status FROM users WHERE LOWER(username) = LOWER($1)',
+      'SELECT id, username, password_hash, status, access_code_lookup FROM users WHERE LOWER(username) = LOWER($1)',
       [username]
     );
     if (result.rows.length === 0) {
@@ -183,6 +235,52 @@ router.post('/login', async (req, res) => {
       JWT_SECRET,
       { expiresIn: JWT_EXPIRES_IN || '7d' }
     );
+    // Si la cuenta aún no tiene código de candado, se genera ahora y se muestra una sola vez
+    let accessCodeNew = null;
+    if (!user.access_code_lookup) {
+      try { accessCodeNew = await assignAccessCode(user.id); } catch (e) { console.error('No se pudo asignar access code:', e.message); }
+    }
+    res.json({
+      ok: true,
+      token,
+      user: { id: user.id, username: user.username, isAdmin: isAdminUsername(user.username), isManager: isManagerUsername(user.username) },
+      message: 'OK',
+      accessCodeNew,
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ ok: false, message: 'Error en el servidor', error: safeError(err) });
+  }
+});
+
+// Login con las 5 ruedas (solo el código identifica la cuenta)
+router.post('/login-code', codeLoginLimiter, async (req, res) => {
+  const ip = req.ip || req.socket?.remoteAddress || 'unknown';
+  const code = String(req.body?.code || '').trim();
+  const lock = checkCodeLock(ip);
+  if (lock.locked) {
+    const minLeft = Math.ceil(lock.remainingMs / 60000);
+    return res.status(429).json({ ok: false, error: 'CODE_LOCKED', message: `Demasiados intentos. Intenta de nuevo en ${minLeft} minuto${minLeft !== 1 ? 's' : ''}.` });
+  }
+  if (!/^\d{5}$/.test(code)) {
+    return res.status(400).json({ ok: false, error: 'BAD_CODE', message: 'Combinación incorrecta' });
+  }
+  const capErr = await checkCaptcha(req);
+  if (capErr) return res.status(400).json({ ok: false, error: capErr, message: capErr });
+  try {
+    const r = await db.pool.query('SELECT id, username, status FROM users WHERE access_code_lookup = $1', [accessCodeLookup(code)]);
+    if (r.rows.length === 0) {
+      recordCodeFail(ip);
+      await sleep(500 + Math.floor(Math.random() * 400) + globalCodePenaltyMs());
+      return res.status(401).json({ ok: false, error: 'BAD_CODE', message: 'Combinación incorrecta' });
+    }
+    const user = r.rows[0];
+    const st = String(user.status == null ? '' : user.status).trim().toLowerCase();
+    if (st === 'suspended') {
+      return res.status(403).json({ ok: false, error: 'Contacta al administrador para reactivarla', message: 'Tu cuenta está suspendida', code: 'SUSPENDED' });
+    }
+    resetCodeFails(ip);
+    const token = jwt.sign({ userId: user.id, username: user.username }, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN || '7d' });
     res.json({
       ok: true,
       token,
@@ -192,6 +290,35 @@ router.post('/login', async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ ok: false, message: 'Error en el servidor', error: safeError(err) });
+  }
+});
+
+// Cambiar/regenerar código: el propio usuario (con su contraseña) o un admin (para cualquier usuario por username)
+router.post('/access-code/regenerate', async (req, res) => {
+  const caller = tokenFromReq(req);
+  if (!caller) return res.status(401).json({ ok: false, message: 'No autenticado' });
+  const callerName = caller.username || caller.user || null;
+  try {
+    const targetName = normalizeUsername(req.body?.username);
+    let targetId = caller.userId;
+    if (targetName && targetName.toLowerCase() !== String(callerName || '').toLowerCase()) {
+      if (!isAdminUsername(callerName)) return res.status(403).json({ ok: false, message: 'Solo un administrador puede hacerlo' });
+      const t = await db.pool.query('SELECT id FROM users WHERE LOWER(username) = LOWER($1)', [targetName]);
+      if (!t.rows.length) return res.status(404).json({ ok: false, message: 'Usuario no encontrado' });
+      targetId = t.rows[0].id;
+    } else {
+      const password = String(req.body?.password || '').trim();
+      const me = await db.pool.query('SELECT password_hash FROM users WHERE id = $1', [targetId]);
+      if (!me.rows.length || !password || !(await bcrypt.compare(password, me.rows[0].password_hash))) {
+        await sleep(400);
+        return res.status(401).json({ ok: false, message: 'Contraseña incorrecta' });
+      }
+    }
+    const accessCode = await assignAccessCode(targetId);
+    res.json({ ok: true, accessCode, message: 'Código generado. Guárdalo: no se vuelve a mostrar.' });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ ok: false, message: safeError(err) });
   }
 });
 

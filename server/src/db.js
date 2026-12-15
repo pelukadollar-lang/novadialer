@@ -201,6 +201,8 @@ async function initSqlite() {
   try { sqliteDb.exec(`ALTER TABLE users ADD COLUMN loyalty_bonuses_given INTEGER DEFAULT 0`); } catch {}
   try { sqliteDb.exec(`ALTER TABLE users ADD COLUMN last_loyalty_bonus_at TEXT`); } catch {}
   try { sqliteDb.exec(`ALTER TABLE users ADD COLUMN backup_code_hash TEXT`); } catch {}
+  try { sqliteDb.exec(`ALTER TABLE users ADD COLUMN access_code_lookup TEXT`); } catch {}
+  try { sqliteDb.exec(`CREATE UNIQUE INDEX IF NOT EXISTS idx_users_access_code_lookup ON users (access_code_lookup)`); } catch {}
   try { sqliteDb.exec(`ALTER TABLE users ADD COLUMN skip_auto_suspend_no_payment INTEGER DEFAULT 0`); } catch {}
   try { sqliteDb.exec(`ALTER TABLE users ADD COLUMN reseller_rate_usd_per_min REAL`); } catch {}
   try { sqliteDb.exec(`ALTER TABLE users ADD COLUMN parent_reseller_id INTEGER`); } catch {}
@@ -560,6 +562,8 @@ async function initPg() {
   await p.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS loyalty_bonuses_given INTEGER DEFAULT 0;`);
   await p.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_loyalty_bonus_at TIMESTAMP;`);
   await p.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS backup_code_hash TEXT;`);
+  await p.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS access_code_lookup TEXT;`);
+  await p.query(`CREATE UNIQUE INDEX IF NOT EXISTS idx_users_access_code_lookup ON users (access_code_lookup);`).catch(() => {});
   await p.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS skip_auto_suspend_no_payment SMALLINT DEFAULT 0;`);
   // Ampliar username de VARCHAR(50) a VARCHAR(64) para usuarios con nombre largo (migración idempotente)
   await p.query(`ALTER TABLE users ALTER COLUMN username TYPE VARCHAR(64);`).catch(() => {});
