@@ -3,7 +3,6 @@ import Login from './Login';
 import Dialer from './Dialer';
 import ResetPassword from './ResetPassword';
 import CanvasBillsBackground from './CanvasBillsBackground';
-import BigBangLoader from './BigBangLoader';
 import { API } from './api';
 
 const DIALER_TITLE = 'NovaDialer';
@@ -119,7 +118,7 @@ export default function App() {
     setResetKey((k) => k + 1);
   };
 
-  if (loading) return <BigBangLoader />;
+  if (loading) return <div style={{ position: 'fixed', inset: 0, background: '#04070b' }} aria-busy="true" />;
   if (!token && showResetPage) return <ResetPassword token={searchToken} onDone={onResetDone} />;
   if (!token) return <Login onLogin={onLogin} />;
   if (!user && serverError) {
