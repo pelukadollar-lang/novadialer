@@ -450,6 +450,7 @@ export default function Dialer({ user, token, onLogout }) {
   const [manualDepositTxHash, setManualDepositTxHash] = useState('');
   const [manualDepositSending, setManualDepositSending] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [banksOpen, setBanksOpen] = useState(false);
   const [profileData, setProfileData] = useState(null);
   const [sipDevices, setSipDevices] = useState([]);
   const [sipForm, setSipForm] = useState({ name: '', sip_username: '', sip_server: '', sip_password: '' });
@@ -1667,165 +1668,98 @@ export default function Dialer({ user, token, onLogout }) {
         backgroundRepeat: 'no-repeat',
       } : undefined}
     >
-      <FallingLines speed={liveSessions.length ? 1.7 : 1} intensity={lowBalance ? 1.45 : 1} />
       <ToastHost />
       <div className="cs-shell">
       <aside className="cs-sidebar">
-        <div className="cs-brand">
+        <div className="cs-brand" title="NovaDialer">
           <div className="cs-logo">
             <img src="/logo.png" alt="NovaDialer" className="cs-logo-img" />
           </div>
-          <div>
-            <h1 className="cs-brand-title" aria-label="NovaDialer"><PopChars text="Nova" start={80} step={40} /><span className="cs-brand-azul"><PopChars text="Dialer" start={80} step={40} offset={4} /></span></h1>
-            <p>Panel de llamadas</p>
-          </div>
         </div>
-        {isReseller && !user?.isAdmin ? (
-          <nav className="cs-nav">
-            <a href="#" className={active === 'reseller-dashboard' ? 'cs-active' : ''} onClick={(e) => { e.preventDefault(); setActive('reseller-dashboard'); }}>
-              <svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-              <span className="cs-nav-label">Dashboard</span> <span className="cs-badge">Live</span>
-            </a>
-            <a href="#" className={active === 'reseller-domain' ? 'cs-active' : ''} onClick={(e) => { e.preventDefault(); setActive('reseller-domain'); }}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-              <span className="cs-nav-label">Domain Manager</span> <span className="cs-badge">SIP</span>
-            </a>
-            <a href="#" className={active === 'reseller-clients' ? 'cs-active' : ''} onClick={(e) => { e.preventDefault(); setActive('reseller-clients'); loadResellerClients(); }}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-              <span className="cs-nav-label">Mis Clientes</span> <span className="cs-badge">{resellerClients.length || 0}</span>
-            </a>
-            <a href="#" className={active === 'reseller-calls' ? 'cs-active' : ''} onClick={(e) => { e.preventDefault(); setActive('reseller-calls'); loadCalls(); }}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.53 2 2 0 0 1 3.58 1h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6 6l.92-.92a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16z"/></svg>
-              <span className="cs-nav-label">Call Logs</span> <span className="cs-badge">{kpis.total}</span>
-            </a>
-            <a href="#" className={active === 'billing' ? 'cs-active' : ''} onClick={(e) => { e.preventDefault(); setActive('billing'); loadBilling(); }}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-              <span className="cs-nav-label">Billing</span> <span className="cs-badge">$</span>
-            </a>
-            <a href="#" className={active === 'transactions' ? 'cs-active' : ''} onClick={(e) => { e.preventDefault(); setActive('transactions'); loadTransactions(); }}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              <span className="cs-nav-label">Transacciones</span> <span className="cs-badge">{kpis.pending}</span>
-            </a>
-          </nav>
-        ) : (
-          <nav className="cs-nav">
-            <a href="#" className={active === 'dashboard' ? 'cs-active' : ''} onClick={(e) => { e.preventDefault(); setActive('dashboard'); }}>
-              <svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-              <span className="cs-nav-label">Dashboard</span> <span className="cs-badge">Live</span>
-            </a>
-            <a href="#" className={active === 'products' ? 'cs-active' : ''} onClick={(e) => { e.preventDefault(); setActive('products'); }}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-              <span className="cs-nav-label">Productos</span> <span className="cs-badge">{products.length || 0}</span>
-            </a>
-            <a href="#" className={active === 'calls' ? 'cs-active' : ''} onClick={(e) => { e.preventDefault(); setActive('calls'); }}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.53 2 2 0 0 1 3.58 1h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6 6l.92-.92a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16z"/></svg>
-              <span className="cs-nav-label">Llamadas</span> <span className="cs-badge">{kpis.total}</span>
-            </a>
-            <a href="#" className={active === 'cdr' ? 'cs-active' : ''} onClick={(e) => { e.preventDefault(); setActive('cdr'); loadCalls(); }}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-              <span className="cs-nav-label">Registro CDR</span> <span className="cs-badge">CDR</span>
-            </a>
-            <a href="#" className={active === 'rates' ? 'cs-active' : ''} onClick={(e) => { e.preventDefault(); setActive('rates'); }}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-              <span className="cs-nav-label">Rates</span> <span className="cs-badge">{rates.length || 0}</span>
-            </a>
-            <a href="#" className={active === 'billing' ? 'cs-active' : ''} onClick={(e) => { e.preventDefault(); setActive('billing'); }}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-              <span className="cs-nav-label">Billing</span> <span className="cs-badge">$</span>
-            </a>
-            <a href="#" className={active === 'transactions' ? 'cs-active' : ''} onClick={(e) => { e.preventDefault(); setActive('transactions'); loadTransactions(); }}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              <span className="cs-nav-label">Pendientes</span> <span className="cs-badge">{kpis.pending}</span>
-            </a>
-            <a href="#" className={active === 'reports' ? 'cs-active' : ''} onClick={(e) => { e.preventDefault(); setActive('reports'); }}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-              <span className="cs-nav-label">Reportes</span> <span className="cs-badge">MVP</span>
-            </a>
-            <a href="#" className={active === 'settings' ? 'cs-active' : ''} onClick={(e) => { e.preventDefault(); setActive('settings'); }}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-              <span className="cs-nav-label">Settings</span> <span className="cs-badge">MVP</span>
-            </a>
-            <a href="#" className={active === 'tools' ? 'cs-active' : ''} onClick={(e) => { e.preventDefault(); setActive('tools'); }}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-              <span className="cs-nav-label">Herramientas</span> <span className="cs-badge" style={{ background: 'rgba(255,0,0,0.15)', color: '#ff0000', borderColor: 'rgba(255,0,0,0.25)' }}>New</span>
-            </a>
-            <a href="#" className={active === 'otp-capture' ? 'cs-active' : ''} onClick={(e) => { e.preventDefault(); setActive('otp-capture'); }}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-              <span className="cs-nav-label">OTP Capture</span> <span className="cs-badge" style={{ background: 'rgba(16,185,129,0.25)', color: '#34d399', borderColor: 'rgba(34,197,94,0.24)' }}>OTP</span>
-            </a>
-            {isStaff && (
-              <a href="#" className={active === 'admin-customers' ? 'cs-active' : ''} onClick={(e) => { e.preventDefault(); setActive('admin-customers'); }}>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                <span className="cs-nav-label">Clientes</span> <span className="cs-badge" style={{ fontSize: '8.5px' }}>Admin</span>
-              </a>
-            )}
-            {isStaff && (
-              <a href="#" className={active === 'admin-cdr' ? 'cs-active' : ''} onClick={(e) => { e.preventDefault(); setActive('admin-cdr'); loadAdminCdr(1); }}>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                <span className="cs-nav-label">CDR Global</span> <span className="cs-badge" style={{ fontSize: '8.5px' }}>Admin</span>
-              </a>
-            )}
-            {user?.isAdmin && (
-              <a href="#" className={active === 'admin-resellers' ? 'cs-active' : ''} onClick={(e) => { e.preventDefault(); setActive('admin-resellers'); loadResellers(); }}>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-                <span className="cs-nav-label">Resellers</span> <span className="cs-badge" style={{ fontSize: '8.5px' }}>Admin</span>
-              </a>
-            )}
-            <a href="#" className={active === 'pdf-editor' ? 'cs-active' : ''} onClick={(e) => { e.preventDefault(); setActive('pdf-editor'); }}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-              <span className="cs-nav-label">ST4MENT B4NK</span>
-            </a>
-          </nav>
-        )}
-        <div className="cs-divider" />
-        <div style={{ padding: '12px 10px 4px 10px', marginTop: 6 }}>
-          <div style={{ fontSize: 9.5, color: 'rgba(255,0,0,0.55)', fontWeight: 600, letterSpacing: '0.5px', marginBottom: 10, textTransform: 'uppercase' }}>Bank Numbers</div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {[
-              { bank: 'CAPITAL ONE', num: '24' },
-              { bank: 'KEYBANK', num: '18005392968' },
-              { bank: 'WELLS FARGO', num: '23 · 18777272932' },
-              { bank: 'BANK OF AMERICA', num: '18004321000 · 18006886086' },
-              { bank: 'FIFTH THIRD BANK', num: '18009723030' },
-              { bank: 'TRUIST BANK', num: '18444878478' },
-              { bank: 'SOFI BANK', num: '18554567634' },
-              { bank: 'BARCLAYS US', num: '18887108756 · 18882320780' },
-              { bank: 'CHASE BANK', num: '18009359935' },
-              { bank: 'CITIZENS BANK', num: '18009229999' },
-              { bank: 'CITI BANK', num: '18003749700 · 18009505114' },
-              { bank: 'U.S. BANK', num: '18008722657' },
-              { bank: 'REGIONS BANK', num: '18007344667' },
-            ].map((item, i) => (
-              <div key={i}>
-                <div style={{ fontSize: 10, fontWeight: 700, color: 'rgba(255,255,255,0.9)', letterSpacing: '0.3px', marginBottom: 2 }}>{item.bank}</div>
-                <div style={{ fontSize: 10.5, color: '#ff0000', fontWeight: 500 }}>{item.num}</div>
+        {(() => {
+          const go = (key, fn) => (e) => { e.preventDefault(); setActive(key); if (fn) fn(); };
+          const resellerMode = isReseller && !user?.isAdmin;
+          const items = resellerMode ? [
+            { g: 'General', k: 'reseller-dashboard', t: 'Dashboard', f: 'Dashboard', b: 'Live' },
+            { k: 'reseller-domain', t: 'Dominio', f: 'Domain Manager', b: 'SIP' },
+            { g: 'Clientes', k: 'reseller-clients', t: 'Clientes', f: 'Mis Clientes', b: resellerClients.length || 0, fn: loadResellerClients },
+            { g: 'Llamadas', k: 'reseller-calls', t: 'Llamadas', f: 'Call Logs', b: kpis.total, fn: loadCalls },
+            { g: 'Factur.', k: 'billing', t: 'Billing', f: 'Billing', b: '$', fn: loadBilling },
+            { k: 'transactions', t: 'Transacc.', f: 'Transacciones', b: kpis.pending, fn: loadTransactions },
+          ] : [
+            { g: 'General', k: 'dashboard', t: 'Dashboard', f: 'Dashboard', b: 'Live' },
+            { k: 'products', t: 'Productos', f: 'Productos', b: products.length || 0 },
+            { g: 'Factur.', k: 'rates', t: 'Rates', f: 'Rates', b: rates.length || 0 },
+            { k: 'billing', t: 'Billing', f: 'Billing', b: '$' },
+            { k: 'transactions', t: 'Pendientes', f: 'Pendientes', b: kpis.pending, fn: loadTransactions },
+            { g: 'Llamadas', k: 'calls', t: 'Llamadas', f: 'Llamadas', b: kpis.total },
+            { k: 'cdr', t: 'Reg. CDR', f: 'Registro CDR', b: 'CDR', fn: loadCalls },
+            { k: 'reports', t: 'Reportes', f: 'Reportes', b: 'MVP' },
+            { g: 'Cuenta', k: 'settings', t: 'Settings', f: 'Settings', b: 'MVP' },
+            { g: 'Herram.', k: 'tools', t: 'Herram.', f: 'Herramientas', b: 'New' },
+            { k: 'otp-capture', t: 'OTP', f: 'OTP Capture', b: 'OTP' },
+            { k: 'pdf-editor', t: 'ST4MENT', f: 'ST4MENT B4NK' },
+            ...(isStaff ? [{ g: 'Admin', k: 'admin-customers', t: 'Clientes', f: 'Clientes' }] : []),
+            ...(isStaff ? [{ k: 'admin-cdr', t: 'CDR Glob.', f: 'CDR Global', fn: () => loadAdminCdr(1) }] : []),
+            ...(user?.isAdmin ? [{ k: 'admin-resellers', t: 'Resellers', f: 'Resellers', fn: loadResellers }] : []),
+          ];
+          return (
+            <nav className="cs-nav cs-rail-nav" aria-label="Navegación principal">
+              {items.map((it) => (
+                <Fragment key={it.k}>
+                  {it.g && <div className="cs-rail-group">{it.g}</div>}
+                  <a href="#" data-tip={it.f} title={it.f} className={`cs-rail-item${active === it.k ? ' is-active' : ''}`} onClick={go(it.k, it.fn)}>
+                    <span className="cs-nav-label">{it.t}</span>
+                    {it.b !== undefined && it.b !== null && <span className="cs-badge">{it.b}</span>}
+                  </a>
+                </Fragment>
+              ))}
+            </nav>
+          );
+        })()}
+        <div className="cs-rail-flex" />
+        <button type="button" className="cs-rail-item cs-rail-bank" data-tip="Bank Numbers" onClick={() => setBanksOpen((o) => !o)}>
+          <span className="cs-nav-label">Bancos</span>
+        </button>
+        {banksOpen && (
+          <>
+            <div style={{ position: 'fixed', inset: 0, zIndex: 40 }} onClick={() => setBanksOpen(false)} />
+            <div className="cs-bank-pop" role="dialog" aria-label="Bank Numbers">
+              <div className="cs-bank-pop-title">Bank Numbers</div>
+              <div className="cs-bank-pop-list">
+                {[
+                  { bank: 'CAPITAL ONE', num: '24' },
+                  { bank: 'KEYBANK', num: '18005392968' },
+                  { bank: 'WELLS FARGO', num: '23 · 18777272932' },
+                  { bank: 'BANK OF AMERICA', num: '18004321000 · 18006886086' },
+                  { bank: 'FIFTH THIRD BANK', num: '18009723030' },
+                  { bank: 'TRUIST BANK', num: '18444878478' },
+                  { bank: 'SOFI BANK', num: '18554567634' },
+                  { bank: 'BARCLAYS US', num: '18887108756 · 18882320780' },
+                  { bank: 'CHASE BANK', num: '18009359935' },
+                  { bank: 'CITIZENS BANK', num: '18009229999' },
+                  { bank: 'CITI BANK', num: '18003749700 · 18009505114' },
+                  { bank: 'U.S. BANK', num: '18008722657' },
+                  { bank: 'REGIONS BANK', num: '18007344667' },
+                ].map((item, i) => (
+                  <div key={i}>
+                    <div className="cs-bank-name">{item.bank}</div>
+                    <div className="cs-bank-num">{item.num}</div>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-        </div>
-        <div style={{ padding: '12px 10px', marginTop: 0 }}>
-          <div className="cs-card" style={{ padding: 12 }}>
-            <div style={{ fontSize: 9.5, color: 'rgba(255,0,0,0.55)', fontWeight: 600, letterSpacing: '0.5px', marginBottom: 5, textTransform: 'uppercase' }}>Sesión</div>
-            <div style={{ fontSize: 13, fontWeight: 700, color: '#fff', marginBottom: 10 }}>{user?.username}</div>
-            <button
-              className="cs-btn cs-btn-primary"
-              onClick={onLogout}
-              style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}
-            >
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-              Salir
-            </button>
-          </div>
-        </div>
+            </div>
+          </>
+        )}
+        <div className="cs-rail-user" data-tip={user?.username || ''} title={user?.username || ''}>{String(user?.username || '?').slice(0, 1).toUpperCase()}</div>
+        <button type="button" className="cs-rail-item cs-rail-exit" data-tip="Cerrar sesión" onClick={onLogout}>
+          <span className="cs-nav-label">Salir</span>
+        </button>
       </aside>
 
       <main className="cs-main">
         <div className="cs-topbar">
-          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', minWidth: 0 }}>
-            <div className="cs-only-chase-money-topbar">
-              ! ONLY CHASE MONEY !
-            </div>
-          </div>
+          <div style={{ flex: 1, minWidth: 0 }} />
           <div className="cs-user" style={{ display: 'flex', alignItems: 'center', gap: 12, position: 'relative', flexShrink: 0 }}>
             <span className="cs-live-chip"><span className="cs-live-dot" />En vivo</span>
             <button
@@ -1863,9 +1797,7 @@ export default function Dialer({ user, token, onLogout }) {
 
         {PAGE_TITLES[active] && active !== 'reseller-dashboard' && (
           <header className="cs-page-head" key={active}>
-            <h2 className="cs-page-title" aria-label={active === 'dashboard' ? `Hola, ${user?.username}` : PAGE_TITLES[active][0]}>
-              <PopChars text={active === 'dashboard' ? `Hola, ${user?.username || ''}` : PAGE_TITLES[active][0]} start={60} step={26} accentFrom={active === 'dashboard' ? 6 : -1} />
-            </h2>
+            <h2 className="cs-page-title">{active === 'dashboard' ? `Hola, ${user?.username || ''}` : PAGE_TITLES[active][0]}</h2>
             <p className="cs-page-sub">{PAGE_TITLES[active][1]}</p>
           </header>
         )}
@@ -1902,20 +1834,26 @@ export default function Dialer({ user, token, onLogout }) {
 
         {!active.startsWith('account-') && !active.startsWith('reseller-') && !(isReseller && !user?.isAdmin) && (
         <div className="cs-kpis cs-kpis-5" {...kpiTilt}>
-          <div className="cs-kpi cs-kpi-color cs-kpi-usa-flag">
+          <button
+            type="button"
+            className="cs-kpi cs-kpi-color nd-kpi"
+            style={{ textAlign: 'left', cursor: 'pointer' }}
+            onClick={() => { setActive('billing'); loadBilling(); }}
+            title="Clic para recargar balance"
+          >
             <div className="cs-kpi-inner">
-              <div className="cs-kpi-icon" title="Productos">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h16M7 7V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v2M6 7v13h12V7"/></svg>
+              <div className="cs-kpi-icon" title="Balance">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4h-4z"/></svg>
               </div>
-              <div className="label">Mis productos</div>
-              <div className="value"><CountUp value={1} /></div>
-              <div className="hint">NovaDialer</div>
+              <div className="label">Balance</div>
+              <div className="value"><CountUp value={`$${kpiBalance}`} /></div>
+              <div className={`hint${lowBalance ? ' is-low' : ''}`}>{lowBalance ? 'Saldo bajo · toca para recargar →' : 'Toca para recargar →'}</div>
             </div>
-          </div>
+          </button>
 
           <button
             type="button"
-            className="cs-kpi cs-kpi-color cs-kpi-usa-flag"
+            className="cs-kpi cs-kpi-color nd-kpi"
             style={{ textAlign: 'left', cursor: 'pointer' }}
             onClick={() => { setActive('cdr'); loadCalls(); }}
           >
@@ -1931,7 +1869,7 @@ export default function Dialer({ user, token, onLogout }) {
 
           <button
             type="button"
-            className="cs-kpi cs-kpi-color cs-kpi-usa-flag"
+            className="cs-kpi cs-kpi-color nd-kpi"
             style={{ textAlign: 'left', cursor: 'pointer', width: '100%' }}
             onClick={(e) => { e.preventDefault(); e.stopPropagation(); setActive('transactions'); loadTransactions(); }}
             title="Ver transacciones (pagos, depósitos, OxaPay)"
@@ -1946,9 +1884,20 @@ export default function Dialer({ user, token, onLogout }) {
             </div>
           </button>
 
+          <div className="cs-kpi cs-kpi-color nd-kpi">
+            <div className="cs-kpi-inner">
+              <div className="cs-kpi-icon" title="Productos">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h16M7 7V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v2M6 7v13h12V7"/></svg>
+              </div>
+              <div className="label">Mis productos</div>
+              <div className="value"><CountUp value={1} /></div>
+              <div className="hint">NovaDialer</div>
+            </div>
+          </div>
+
           <button
             type="button"
-            className="cs-kpi cs-kpi-color cs-kpi-usa-flag"
+            className="cs-kpi cs-kpi-color nd-kpi"
             style={{ textAlign: 'left', cursor: 'pointer' }}
             onClick={() => { setActive('billing'); loadBilling(); }}
           >
@@ -1959,23 +1908,6 @@ export default function Dialer({ user, token, onLogout }) {
               <div className="label">Payment</div>
               <div className="value"><CountUp value={kpiPaymentLoyalty} /></div>
               <div className="hint">Cada 100 USD recargados recibes $10 de bono</div>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            className="cs-kpi cs-kpi-color cs-kpi-usa-flag"
-            style={{ textAlign: 'left', cursor: 'pointer' }}
-            onClick={() => { setActive('billing'); loadBilling(); }}
-            title="Clic para recargar balance"
-          >
-            <div className="cs-kpi-inner">
-              <div className="cs-kpi-icon" title="Balance">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4h-4z"/></svg>
-              </div>
-              <div className="label">Balance</div>
-              <div className="value"><CountUp value={`$${kpiBalance}`} /></div>
-              <div className={`hint${lowBalance ? ' is-low' : ''}`}>{lowBalance ? 'Saldo bajo · toca para recargar →' : 'Toca para recargar →'}</div>
             </div>
           </button>
         </div>

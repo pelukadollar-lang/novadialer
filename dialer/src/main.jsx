@@ -10,6 +10,7 @@ import './Dashboard.stage.css';
 import './Dashboard.pages.css';
 import './Dashboard.insights.css';
 import './Dashboard.devices.css';
+import './Dashboard.nova.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

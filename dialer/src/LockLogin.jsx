@@ -84,6 +84,8 @@ export default function LockLogin({ onLogin, onClassic }) {
   const [log, setLog] = useState([]);
   const [error, setError] = useState('');
   const [shake, setShake] = useState(false);
+  const [engaged, setEngaged] = useState(false); // las ruedas "salen" de la pantalla y el resto se desenfoca
+  const engTimer = useRef(null);
   const [captchaToken, setCaptchaToken] = useState('');
   const [k, setK] = useState(() => Math.max(window.innerWidth / 1440, window.innerHeight / 900));
   const net = useNetwork();
@@ -136,10 +138,14 @@ export default function LockLogin({ onLogin, onClassic }) {
   useEffect(() => () => { clearAll(); run.current.id += 1; }, []);
 
   const later = (fn, ms) => { timers.current.push(setTimeout(fn, ms)); };
+  const engage = () => { clearTimeout(engTimer.current); setEngaged(true); };
+  const release = (ms = 1100) => { clearTimeout(engTimer.current); engTimer.current = setTimeout(() => setEngaged(false), ms); };
+  useEffect(() => () => clearTimeout(engTimer.current), []);
 
   const bump = (i, delta) => {
     if (run.current.id && phase !== 'idle') return;
     snd.tick();
+    engage(); release(2600);
     setSteps((prev) => { const n = prev.slice(); n[i] += delta; return n; });
     setSpin((prev) => { const n = prev.slice(); n[i] = true; return n; });
     setTouched(true);
@@ -271,8 +277,9 @@ export default function LockLogin({ onLogin, onClassic }) {
   const secureText = secureError ? error : 'Conexión cifrada de extremo a extremo';
 
   return (
-    <div className="lk-root" onPointerDown={() => snd.ensure()}>
+    <div className={`lk-root${engaged && phase === 'idle' ? ' lk-engaged' : ''}`} onPointerDown={() => snd.ensure()}>
       <img className="lk-bg" src="/login-bg.jpg" alt="" />
+      <div className="lk-dim" aria-hidden />
 
       <div className="lk-brandbar">Nova<span className="lk-brand-grad">Dialer</span></div>
       <div className="lk-net" data-state={net}>
@@ -286,7 +293,7 @@ export default function LockLogin({ onLogin, onClassic }) {
           <path d="M7 10V7a5 5 0 0 1 10 0v3" style={{ transformOrigin: '12px 10px', transition: 'transform 0.35s cubic-bezier(0.34,1.56,0.64,1)', transform: touched ? 'translateY(-2px) rotate(-12deg)' : 'none' }} />
         </svg>
 
-        <div className="lk-bezel"><div className="lk-recess"><div className="lk-lock-row">
+        <div className="lk-bezel" onPointerEnter={engage} onPointerLeave={() => release()} onFocus={engage} onBlur={() => release(900)}><div className="lk-recess"><div className="lk-lock-row">
           {steps.map((s, i) => (
             <div key={i} className={spin[i] ? 'lk-wheel is-spin' : 'lk-wheel'}>
               <button type="button" tabIndex={-1} className="lk-wheel-arrow" onClick={() => bump(i, 1)} aria-label="Subir dígito">▲</button>
