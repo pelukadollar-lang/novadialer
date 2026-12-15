@@ -166,8 +166,11 @@ export default function LockLogin({ onLogin, onClassic }) {
   const release = (ms = 0) => { clearTimeout(engTimer.current); if (ms <= 0) setEngaged(false); else engTimer.current = setTimeout(() => setEngaged(false), ms); };
   useEffect(() => () => clearTimeout(engTimer.current), []);
 
+  const moved = useRef(new Set()); // ruedas que el usuario ya tocó
+  const lastTry = useRef('');
   const bump = (i, delta) => {
     if (run.current.id && phase !== 'idle') return;
+    moved.current.add(i);
     snd.tick();
     engage(); if (!hover.current) release(2600);
     setSteps((prev) => { const n = prev.slice(); n[i] += delta; return n; });
@@ -177,6 +180,7 @@ export default function LockLogin({ onLogin, onClassic }) {
     setTimeout(() => setSpin((prev) => { const n = prev.slice(); n[i] = false; return n; }), 260);
   };
   const setDigit = (i, d) => {
+    moved.current.add(i);
     let delta = mod10(d - stepsRef.current[i]);
     if (delta > 5) delta -= 10;
     if (delta !== 0) bump(i, delta);
@@ -269,6 +273,19 @@ export default function LockLogin({ onLogin, onClassic }) {
       .then((r) => { if (run.current.id !== id) return; run.current.result = r; settle(id); });
   };
 
+  /* Entrada automática: usuario escrito + las 6 ruedas tocadas + 1.2 s sin moverlas.
+     No reintenta la misma combinación si ya falló (evita bloquear la cuenta). */
+  useEffect(() => {
+    if (phase !== 'idle' || !username.trim() || moved.current.size < 6) return undefined;
+    if (needCaptcha && !captchaRef.current) return undefined;
+    const code = steps.map(mod10).join('');
+    const key = username.trim().toLowerCase() + '|' + code;
+    if (key === lastTry.current) return undefined;
+    const t = setTimeout(() => { lastTry.current = key; startAuth(code); }, 1200);
+    return () => clearTimeout(t);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [steps, username, phase, needCaptcha, captchaToken]);
+
   const onEnter = (e) => {
     if (e && e.preventDefault) e.preventDefault();
     snd.ensure();
@@ -285,6 +302,7 @@ export default function LockLogin({ onLogin, onClassic }) {
       snd.beep(220, 0, 0.18, 0.12, 'square');
       return;
     }
+    lastTry.current = userRef.current.trim().toLowerCase() + '|' + stepsRef.current.map(mod10).join('');
     startAuth(stepsRef.current.map(mod10).join(''));
   };
 
@@ -357,6 +375,7 @@ export default function LockLogin({ onLogin, onClassic }) {
                   }
                 }}
                 onPointerDown={(e) => {
+                  moved.current.add(i);
                   if (e.pointerType === 'mouse' && e.button !== 0) return;
                   const st = { y: e.clientY, acc: 0 };
                   const move = (ev) => {
