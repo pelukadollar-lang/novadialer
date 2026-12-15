@@ -19,11 +19,13 @@
   --lg-ink: #f5f5f4;
   --lg-ink-2: #b4b4b4;
   --lg-ink-3: #949494;
-  --lg-accent: #f97316;
-  --lg-accent-hover: #fb8a3c;
-  --lg-accent-soft: #fdba74;
+  --lg-accent: #22d3ee;
+  --lg-accent-hover: #67e8f9;
+  --lg-accent-soft: #a78bfa;
   --lg-on-accent: #0b0b0b;
-  --lg-on-accent-2: #2b1300;
+  --lg-on-accent-2: #042f2e;
+  --lg-hero-ink: #f5f3ff;
+  --lg-hero-ink-2: #cbd0e8;
   --lg-ok: #4ade80;
   --lg-err: #fca5a5;
   --lg-err-bg: #2a1212;
@@ -87,7 +89,7 @@
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.035em;
-  text-shadow: 1px 1px 0 #9a3f0b, 2px 2px 0 #6d2b07; /* relieve pedido por el cliente; taste-skill-ignore */
+  text-shadow: 1px 1px 0 #4c1d95, 2px 2px 0 #312e81; /* relieve pedido por el cliente; taste-skill-ignore */
 }
 .lg-mark-name .lg-pop { perspective: 400px; }
 .lg-mark-name .lg-ch { animation: lgPopSm 760ms cubic-bezier(0.22, 1, 0.36, 1) both; }
@@ -174,7 +176,7 @@
   100% { opacity: 1; transform: none; }
 }
 .lg-title {
-  text-shadow: 1px 1px 0 #f97316, 2px 2px 0 #d9600f, 3px 3px 0 #a8480b; /* relieve pedido por el cliente; taste-skill-ignore */
+  text-shadow: 1px 1px 0 #22d3ee, 2px 2px 0 #0e7490, 3px 3px 0 #155e75; /* relieve pedido por el cliente; taste-skill-ignore */
   margin: 0 0 8px;
   font-size: 32px;
   font-weight: 700;
@@ -301,7 +303,7 @@
 }
 .lg-btn svg { width: 16px; height: 16px; transition: transform 200ms var(--lg-ease-out); }
 .lg-btn:active:not(:disabled) { transform: scale(0.97); }
-.lg-btn:disabled { cursor: progress; background: #c75a10; }
+.lg-btn:disabled { cursor: progress; background: #0e7490; }
 .lg-btn-label { animation: lgLabel 200ms var(--lg-ease-out) both; }
 .lg-spinner {
   width: 16px;
@@ -347,27 +349,39 @@
   max-width: 520px;
   padding: 14px 16px;
   border-radius: var(--lg-radius);
-  background: #24150a;
-  color: #fed7aa;
+  background: #171033;
+  color: #ddd6fe;
   font-size: 13px;
   line-height: 1.55;
 }
-.lg-notice > svg { width: 18px; height: 18px; margin-top: 1px; color: #fb923c; }
+.lg-notice > svg { width: 18px; height: 18px; margin-top: 1px; color: #a78bfa; }
 .lg-notice p { margin: 0; text-wrap: pretty; }
 .lg-notice strong { color: #ffffff; font-weight: 700; }
 .lg-notice a { color: var(--lg-accent-soft); font-weight: 600; text-decoration: underline; white-space: nowrap; }
 
 /* ── Campo de marca ── */
 .lg-brand {
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 48px;
   padding: clamp(40px, 5.5vw, 88px) clamp(28px, 5.5vw, 88px);
-  background: var(--lg-accent);
-  color: var(--lg-on-accent);
+  background:
+    linear-gradient(100deg, rgba(6,8,16,0.88) 0%, rgba(8,10,20,0.6) 38%, rgba(8,10,20,0.32) 100%),
+    url('/login-bg.jpg') center 22% / cover no-repeat,
+    var(--lg-ground);
+  color: var(--lg-hero-ink);
   min-width: 0;
 }
+.lg-brand::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 65% 55% at 85% 12%, rgba(167,139,250,0.22), transparent 60%);
+  pointer-events: none;
+}
+.lg-brand > * { position: relative; z-index: 1; }
 .lg-pitch { margin-block: auto; }
 .lg-h1 {
   margin: 0 0 24px;
@@ -385,19 +399,19 @@
   transform-origin: 35% 50%;
   will-change: transform;
   text-shadow: /* relieve 3D pedido por el cliente; taste-skill-ignore */
-    calc(var(--sx) * var(--lg-depth) * 0.011em) calc(var(--sy) * var(--lg-depth) * 0.011em) 0 #9a3f0b,
-    calc(var(--sx) * var(--lg-depth) * 0.022em) calc(var(--sy) * var(--lg-depth) * 0.022em) 0 #913b0a,
-    calc(var(--sx) * var(--lg-depth) * 0.033em) calc(var(--sy) * var(--lg-depth) * 0.033em) 0 #883709,
-    calc(var(--sx) * var(--lg-depth) * 0.044em) calc(var(--sy) * var(--lg-depth) * 0.044em) 0 #7f3309,
-    calc(var(--sx) * var(--lg-depth) * 0.055em) calc(var(--sy) * var(--lg-depth) * 0.055em) 0 #762f08,
-    calc(var(--sx) * var(--lg-depth) * 0.066em) calc(var(--sy) * var(--lg-depth) * 0.066em) 0 #6d2b07,
-    calc(var(--sx) * var(--lg-depth) * 0.077em) calc(var(--sy) * var(--lg-depth) * 0.077em) 0 #642706,
-    calc(var(--sx) * var(--lg-depth) * 0.088em) calc(var(--sy) * var(--lg-depth) * 0.088em) 0 #5b2306,
-    calc(var(--sx) * var(--lg-depth) * 0.099em) calc(var(--sy) * var(--lg-depth) * 0.099em) 0 #521f05,
-    calc(var(--sx) * var(--lg-depth) * 0.110em) calc(var(--sy) * var(--lg-depth) * 0.110em) 0 #4a1c05,
-    calc(var(--sx) * var(--lg-depth) * 0.121em) calc(var(--sy) * var(--lg-depth) * 0.121em) 0 #421904,
-    calc(var(--sx) * var(--lg-depth) * 0.132em) calc(var(--sy) * var(--lg-depth) * 0.132em) 0 #3a1604,
-    calc(var(--sx) * var(--lg-depth) * 0.2em) calc(var(--sy) * var(--lg-depth) * 0.24em) 0.22em rgba(60, 20, 0, 0.35); /* relieve 3D pedido por el cliente; taste-skill-ignore */
+    calc(var(--sx) * var(--lg-depth) * 0.011em) calc(var(--sy) * var(--lg-depth) * 0.011em) 0 #6d28d9,
+    calc(var(--sx) * var(--lg-depth) * 0.022em) calc(var(--sy) * var(--lg-depth) * 0.022em) 0 #6024c9,
+    calc(var(--sx) * var(--lg-depth) * 0.033em) calc(var(--sy) * var(--lg-depth) * 0.033em) 0 #5420b9,
+    calc(var(--sx) * var(--lg-depth) * 0.044em) calc(var(--sy) * var(--lg-depth) * 0.044em) 0 #481ca9,
+    calc(var(--sx) * var(--lg-depth) * 0.055em) calc(var(--sy) * var(--lg-depth) * 0.055em) 0 #3c1899,
+    calc(var(--sx) * var(--lg-depth) * 0.066em) calc(var(--sy) * var(--lg-depth) * 0.066em) 0 #301489,
+    calc(var(--sx) * var(--lg-depth) * 0.077em) calc(var(--sy) * var(--lg-depth) * 0.077em) 0 #271073,
+    calc(var(--sx) * var(--lg-depth) * 0.088em) calc(var(--sy) * var(--lg-depth) * 0.088em) 0 #1f0d5e,
+    calc(var(--sx) * var(--lg-depth) * 0.099em) calc(var(--sy) * var(--lg-depth) * 0.099em) 0 #170a49,
+    calc(var(--sx) * var(--lg-depth) * 0.110em) calc(var(--sy) * var(--lg-depth) * 0.110em) 0 #100735,
+    calc(var(--sx) * var(--lg-depth) * 0.121em) calc(var(--sy) * var(--lg-depth) * 0.121em) 0 #0a0522,
+    calc(var(--sx) * var(--lg-depth) * 0.132em) calc(var(--sy) * var(--lg-depth) * 0.132em) 0 #050310,
+    calc(var(--sx) * var(--lg-depth) * 0.2em) calc(var(--sy) * var(--lg-depth) * 0.24em) 0.22em rgba(10, 5, 30, 0.55); /* relieve 3D pedido por el cliente; taste-skill-ignore */
 }
 .lg-line { display: block; }
 .lg-pop { display: inline-block; transform-style: preserve-3d; }
@@ -411,11 +425,11 @@
   --sy: 0.55;
   perspective: 600px;
   text-shadow: /* taste-skill-ignore */
-    calc(var(--sx) * 0.03em) calc(var(--sy) * 0.03em) 0 #9a3f0b,
-    calc(var(--sx) * 0.06em) calc(var(--sy) * 0.06em) 0 #7f3309,
-    calc(var(--sx) * 0.09em) calc(var(--sy) * 0.09em) 0 #642706,
-    calc(var(--sx) * 0.12em) calc(var(--sy) * 0.12em) 0 #4a1c05,
-    calc(var(--sx) * 0.3em) calc(var(--sy) * 0.34em) 0.2em rgba(60, 20, 0, 0.3); /* taste-skill-ignore */
+    calc(var(--sx) * 0.03em) calc(var(--sy) * 0.03em) 0 #6d28d9,
+    calc(var(--sx) * 0.06em) calc(var(--sy) * 0.06em) 0 #481ca9,
+    calc(var(--sx) * 0.09em) calc(var(--sy) * 0.09em) 0 #271073,
+    calc(var(--sx) * 0.12em) calc(var(--sy) * 0.12em) 0 #100735,
+    calc(var(--sx) * 0.3em) calc(var(--sy) * 0.34em) 0.2em rgba(10, 5, 30, 0.45); /* taste-skill-ignore */
 }
 .lg-h2 {
   margin: 0 0 20px;
@@ -429,7 +443,7 @@
   max-width: 46ch;
   font-size: 17px;
   line-height: 1.55;
-  color: var(--lg-on-accent-2);
+  color: var(--lg-hero-ink-2);
   text-wrap: pretty;
 }
 .lg-feats {
@@ -450,7 +464,8 @@
   top: 0.5em;
   width: 7px;
   height: 7px;
-  background: var(--lg-on-accent);
+  background: var(--lg-accent);
+  box-shadow: 0 0 8px rgba(34,211,238,0.7);
 }
 .lg-stats {
   display: grid;
@@ -468,7 +483,7 @@
   letter-spacing: -0.035em;
   font-variant-numeric: tabular-nums;
 }
-.lg-stats dt { font-size: 15px; color: var(--lg-on-accent-2); }
+.lg-stats dt { font-size: 15px; color: var(--lg-hero-ink-2); }
 
 /* ── Hover sólo con puntero fino ── */
 @media (hover: hover) and (pointer: fine) {

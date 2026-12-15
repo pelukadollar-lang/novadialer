@@ -13,9 +13,9 @@
   --d-ink: #f5f5f4;
   --d-ink-2: #b4b4b4;
   --d-ink-3: #949494;
-  --d-accent: #f97316;
+  --d-accent: #ff0000;
   --d-accent-hover: #fb8a3c;
-  --d-accent-soft: #fdba74;
+  --d-accent-soft: #ff8080;
   --d-on-accent: #0b0b0b;
   --d-ok: #4ade80;
   --d-err: #fca5a5;
@@ -58,7 +58,7 @@
   font-weight: 800;
   letter-spacing: -0.035em;
   line-height: 1;
-  text-shadow: 1px 1px 0 #9a3f0b, 2px 2px 0 #6d2b07;
+  text-shadow: 1px 1px 0 #7a0000, 2px 2px 0 #6d2b07;
 }
 .cs-brand p {
   margin: 5px 0 0;
@@ -380,7 +380,7 @@ button.cs-kpi:active { transform: scale(0.985); }
   transition: border-color 150ms var(--d-ease-out), box-shadow 150ms var(--d-ease-out);
 }
 .cs-field::placeholder { color: var(--d-ink-3); }
-.cs-field:focus { border-color: var(--d-accent); box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.18); }
+.cs-field:focus { border-color: var(--d-accent); box-shadow: 0 0 0 3px rgba(255, 0, 0, 0.18); }
 .cs-profile-form .cs-profile-row { border-bottom-color: var(--d-line); }
 .cs-profile-form .cs-field { border-color: var(--d-line-strong); background: var(--d-ground); border-radius: var(--d-radius); }
 .cs-msg-ok { color: var(--d-ok); }
@@ -414,7 +414,7 @@ button.cs-kpi:active { transform: scale(0.985); }
   font-weight: 500;
 }
 .cs-tag-new { border-color: rgba(74, 222, 128, 0.35); background: rgba(74, 222, 128, 0.08); color: var(--d-ok); }
-.cs-tag-note { border-color: rgba(253, 186, 116, 0.35); background: rgba(249, 115, 22, 0.08); color: var(--d-accent-soft); }
+.cs-tag-note { border-color: rgba(253, 186, 116, 0.35); background: rgba(255, 0, 0, 0.08); color: var(--d-accent-soft); }
 
 /* ── Responsive ── */
 @media (max-width: 1180px) {

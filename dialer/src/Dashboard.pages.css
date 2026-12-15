@@ -17,8 +17,8 @@
   width: 48px;
   height: 48px;
   border-radius: 12px;
-  border-color: rgba(249, 115, 22, 0.4);
-  background: rgba(249, 115, 22, 0.1);
+  border-color: rgba(255, 0, 0, 0.4);
+  background: rgba(255, 0, 0, 0.1);
   color: var(--d-accent);
   font-weight: 700;
 }
@@ -31,10 +31,10 @@
   background: var(--d-ground);
   transition: border-color 150ms var(--d-ease-out), box-shadow 150ms var(--d-ease-out);
 }
-.cs-topup-amount:focus-within { border-color: var(--d-accent); box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.18); }
+.cs-topup-amount:focus-within { border-color: var(--d-accent); box-shadow: 0 0 0 3px rgba(255, 0, 0, 0.18); }
 .cs-topup-amount .sym {
-  border-color: rgba(249, 115, 22, 0.4);
-  background: rgba(249, 115, 22, 0.1);
+  border-color: rgba(255, 0, 0, 0.4);
+  background: rgba(255, 0, 0, 0.1);
   color: var(--d-accent);
 }
 .cs-topup-summary {
@@ -47,13 +47,13 @@
 
 /* ── Estilos en línea heredados: se acercan al sistema sin tocar cada bloque ── */
 /* Avisos amarillos/ámbar → borde naranja neutro */
-.cs-main [style*="rgba(251,146,60"],
+.cs-main [style*="rgba(255,64,64"],
 .cs-main [style*="rgba(251, 146, 60"],
 .cs-main [style*="rgba(251,191,36"],
-.cs-main [style*="rgba(251, 191, 36"] { border-color: rgba(249, 115, 22, 0.35) !important; }
+.cs-main [style*="rgba(251, 191, 36"] { border-color: rgba(255, 0, 0, 0.35) !important; }
 /* Fondos de degradado azul/vino heredados → superficie neutra */
-.cs-main [style*="linear-gradient(135deg,#7c2d12"],
-.cs-main [style*="linear-gradient(135deg, #7c2d12"] { background: #1a1109 !important; }
+.cs-main [style*="linear-gradient(135deg,#6b0000"],
+.cs-main [style*="linear-gradient(135deg, #6b0000"] { background: #1a1109 !important; }
 /* Enlaces y textos con acento: naranja suave */
 .cs-main a { color: var(--d-accent-soft); }
 .cs-main a:hover { color: var(--d-accent); }

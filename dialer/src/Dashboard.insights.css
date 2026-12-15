@@ -28,7 +28,7 @@
   stroke-linecap: round;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  filter: drop-shadow(0 0 6px rgba(249, 115, 22, 0.6));
+  filter: drop-shadow(0 0 6px rgba(255, 0, 0, 0.6));
   animation: cDraw 1500ms cubic-bezier(0.22, 1, 0.36, 1) 760ms forwards;
 }
 .cs-chart-area { animation: cFade 900ms var(--d-ease-out) 1100ms backwards; }
@@ -63,7 +63,7 @@
 }
 .cs-timeline-bar[data-has="0"] { background: var(--d-line); opacity: 0.8; }
 .cs-timeline-col.is-future .cs-timeline-bar { opacity: 0.35; }
-.cs-timeline-col.is-now .cs-timeline-bar { box-shadow: 0 0 10px rgba(249, 115, 22, 0.7); background: linear-gradient(180deg, var(--d-accent-soft), var(--d-accent)); }
+.cs-timeline-col.is-now .cs-timeline-bar { box-shadow: 0 0 10px rgba(255, 0, 0, 0.7); background: linear-gradient(180deg, var(--d-accent-soft), var(--d-accent)); }
 @keyframes cRise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 .cs-timeline-axis { display: flex; justify-content: space-between; margin-top: 6px; color: var(--d-ink-3); font-size: 12px; font-variant-numeric: tabular-nums; }
 

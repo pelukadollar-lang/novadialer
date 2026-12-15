@@ -32,7 +32,7 @@
 .cs-stage-card h3 { margin: 0; }
 .cs-stage-pill {
   padding: 3px 10px;
-  border: 1px solid rgba(249, 115, 22, 0.45);
+  border: 1px solid rgba(255, 0, 0, 0.45);
   border-radius: 999px;
   color: var(--d-accent-soft);
   font-size: 12px;
@@ -70,8 +70,8 @@
   height: 100%;
   min-width: 3px;
   border-radius: inherit;
-  background: linear-gradient(90deg, #ea580c, var(--d-accent), var(--d-accent-soft));
-  box-shadow: 0 0 14px rgba(249, 115, 22, 0.5);
+  background: linear-gradient(90deg, #cc0000, var(--d-accent), var(--d-accent-soft));
+  box-shadow: 0 0 14px rgba(255, 0, 0, 0.5);
   transform-origin: left;
   animation: sGrow 1100ms cubic-bezier(0.22, 1, 0.36, 1) 700ms backwards;
 }
@@ -96,7 +96,7 @@
   transition: border-color 150ms var(--d-ease-out), background-color 150ms var(--d-ease-out), transform 120ms var(--d-ease-out);
 }
 .cs-quick button svg { width: 20px; height: 20px; color: var(--d-accent); transition: transform 300ms var(--d-ease-out); }
-.cs-quick button:hover { border-color: rgba(249, 115, 22, 0.55); background: rgba(249, 115, 22, 0.06); }
+.cs-quick button:hover { border-color: rgba(255, 0, 0, 0.55); background: rgba(255, 0, 0, 0.06); }
 .cs-quick button:hover svg { transform: translateY(-2px) scale(1.1); }
 .cs-quick button:active { transform: scale(0.97); }
 .cs-quick button:focus-visible { outline: 2px solid var(--d-accent); outline-offset: 2px; }

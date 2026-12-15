@@ -16,8 +16,8 @@ body {
   --text: #f2f2f2;
   --muted: rgba(229,231,235,0.85);
   --muted-2: rgba(229,231,235,0.55);
-  --brand: #f97316;
-  --brand-2: #ea580c;
+  --brand: #ff0000;
+  --brand-2: #cc0000;
   --brand-3: #1a1a1a;
   --danger: #ef4444;
   --shadow: 0 20px 50px rgba(0,0,0,0.85);
@@ -32,9 +32,9 @@ body::before{
   inset: -60%;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 70% 60% at 10% 20%, rgba(249,115,22,0.22), transparent 55%),
-    radial-gradient(ellipse 55% 50% at 90% 75%, rgba(234,88,12,0.14), transparent 55%),
-    radial-gradient(ellipse 40% 35% at 55% 50%, rgba(249,115,22,0.06), transparent 50%);
+    radial-gradient(ellipse 70% 60% at 10% 20%, rgba(255,0,0,0.22), transparent 55%),
+    radial-gradient(ellipse 55% 50% at 90% 75%, rgba(204,0,0,0.14), transparent 55%),
+    radial-gradient(ellipse 40% 35% at 55% 50%, rgba(255,0,0,0.06), transparent 50%);
   filter: blur(55px);
   animation: csFloat 20s ease-in-out infinite;
   z-index: -1;
@@ -64,7 +64,7 @@ body::after{
   width: 500px;
   height: 500px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(249,115,22,0.10) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(255,0,0,0.10) 0%, transparent 70%);
   filter: blur(80px);
   animation: csOrb 25s ease-in-out infinite;
   pointer-events: none;
@@ -100,7 +100,7 @@ button, input { font: inherit; }
   height: 100vh;
   width: 195px;
   padding: 18px 10px;
-  border-right: 1px solid rgba(249,115,22,0.12);
+  border-right: 1px solid rgba(255,0,0,0.12);
   background: linear-gradient(180deg, #0f0f0f 0%, #0a0a0a 100%);
   box-shadow: 2px 0 20px rgba(0,0,0,0.4);
   overflow: hidden;
@@ -118,7 +118,7 @@ button, input { font: inherit; }
   height: 36px;
   min-width: 36px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #f97316, #ea580c);
+  background: linear-gradient(135deg, #ff0000, #cc0000);
   overflow: hidden;
   position: relative;
   display: flex;
@@ -139,7 +139,7 @@ button, input { font: inherit; }
   line-height: 1.1;
 }
 .cs-brand-azul{
-  color: #f97316;
+  color: #ff0000;
 }
 .cs-brand-blanco{
   color: #FFFFFF;
@@ -150,7 +150,7 @@ button, input { font: inherit; }
 .cs-brand p{
   margin: 3px 0 0 0;
   font-size: 10px;
-  color: rgba(249,115,22,0.55);
+  color: rgba(255,0,0,0.55);
   font-weight: 600;
   letter-spacing: 0.4px;
 }
@@ -165,8 +165,8 @@ button, input { font: inherit; }
   text-decoration: none;
   padding: 10px 12px;
   border-radius: 10px;
-  color: rgba(249,115,22,0.85);
-  border: 1px solid rgba(249,115,22,0.22);
+  color: rgba(255,0,0,0.85);
+  border: 1px solid rgba(255,0,0,0.22);
   background:
     linear-gradient(160deg, rgba(0,0,0,0.70) 0%, rgba(0,0,0,0.55) 100%),
     repeating-linear-gradient(
@@ -192,16 +192,16 @@ button, input { font: inherit; }
       rgba(255,255,255,0.025) 7.69%, rgba(255,255,255,0.025) 15.38%
     ),
     linear-gradient(145deg, #161616 0%, #0d0d0d 100%);
-  border-color: rgba(249,115,22,0.40);
-  color: rgba(249,115,22,1);
+  border-color: rgba(255,0,0,0.40);
+  color: rgba(255,0,0,1);
 }
 /* Item activo: naranja sólido, texto blanco */
 .cs-nav a.cs-active{
-  background: linear-gradient(135deg, #f97316 0%, #dc5a0a 100%);
-  border-color: rgba(249,115,22,0.60);
+  background: linear-gradient(135deg, #ff0000 0%, #dc5a0a 100%);
+  border-color: rgba(255,0,0,0.60);
   color: #fff;
   font-weight: 700;
-  box-shadow: 0 4px 16px rgba(249,115,22,0.45), inset 0 1px 0 rgba(255,255,255,0.18);
+  box-shadow: 0 4px 16px rgba(255,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.18);
 }
 .cs-nav a.cs-active .cs-badge{
   background: rgba(255,255,255,0.22);
@@ -239,7 +239,7 @@ button, input { font: inherit; }
   gap: 12px;
   padding: 0 20px;
   min-height: 90px;
-  border: 1px solid rgba(249,115,22,0.20);
+  border: 1px solid rgba(255,0,0,0.20);
   border-radius: 18px;
   overflow: visible;
   z-index: 30;
@@ -252,7 +252,7 @@ button, input { font: inherit; }
       rgba(255,255,255,0.03) 7.69%, rgba(255,255,255,0.03) 15.38%
     ),
     linear-gradient(135deg, #121212 0%, #0a0a0a 100%);
-  box-shadow: 0 4px 20px rgba(0,0,0,0.50), inset 0 0 40px rgba(255,80,0,0.05);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.50), inset 0 0 40px rgba(255,0,0,0.05);
 }
 /* Sin pseudo-elementos — background directo */
 .cs-topbar::before{ content: none; }
@@ -315,17 +315,17 @@ button, input { font: inherit; }
   box-shadow: 0 4px 12px rgba(0,0,0,0.3);
 }
 .cs-btn-primary{
-  border-color: rgba(249,115,22,0.6);
-  background: linear-gradient(135deg, #f97316, #ea580c);
+  border-color: rgba(255,0,0,0.6);
+  background: linear-gradient(135deg, #ff0000, #cc0000);
   color: #fff;
   font-weight: 700;
-  box-shadow: 0 4px 18px rgba(249,115,22,0.35);
+  box-shadow: 0 4px 18px rgba(255,0,0,0.35);
   text-shadow: 0 1px 2px rgba(0,0,0,0.3);
 }
 .cs-btn-primary:hover{
-  background: linear-gradient(135deg, #fb923c, #f97316);
-  border-color: rgba(249,115,22,0.8);
-  box-shadow: 0 6px 24px rgba(249,115,22,0.50);
+  background: linear-gradient(135deg, #ff4040, #ff0000);
+  border-color: rgba(255,0,0,0.8);
+  box-shadow: 0 6px 24px rgba(255,0,0,0.50);
   transform: translateY(-1px);
 }
 .cs-btn-red{
@@ -354,8 +354,8 @@ button, input { font: inherit; }
   transition: border-color .2s, box-shadow .2s;
 }
 .cs-card:hover{
-  border-color: rgba(249,115,22,0.18);
-  box-shadow: 0 8px 32px rgba(0,0,0,0.6), 0 0 0 1px rgba(249,115,22,0.08);
+  border-color: rgba(255,0,0,0.18);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,0,0,0.08);
 }
 .cs-center{
   display: grid;
@@ -382,8 +382,8 @@ button, input { font: inherit; }
   display: grid;
   place-items: center;
   margin: 0 auto 10px;
-  background: rgba(249,115,22,0.12);
-  border: 1px solid rgba(249,115,22,0.3);
+  background: rgba(255,0,0,0.12);
+  border: 1px solid rgba(255,0,0,0.3);
 }
 .cs-topup-head h3{
   margin: 0;
@@ -411,9 +411,9 @@ button, input { font: inherit; }
   border-radius: 10px;
   display:grid;
   place-items:center;
-  background: rgba(249,115,22,0.12);
-  border: 1px solid rgba(249,115,22,0.3);
-  color: #f97316;
+  background: rgba(255,0,0,0.12);
+  border: 1px solid rgba(255,0,0,0.3);
+  color: #ff0000;
   font-weight: 900;
 }
 .cs-topup-amount input{
@@ -487,14 +487,14 @@ button, input { font: inherit; }
 }
 .cs-kpi:not(.cs-kpi-color):hover{
   transform: translateY(-2px);
-  border-color: rgba(249,115,22,0.2);
-  box-shadow: 0 10px 28px rgba(0,0,0,0.55), 0 0 16px rgba(249,115,22,0.06);
+  border-color: rgba(255,0,0,0.2);
+  box-shadow: 0 10px 28px rgba(0,0,0,0.55), 0 0 16px rgba(255,0,0,0.06);
 }
 .cs-kpi:disabled{ opacity: 0.7; cursor: not-allowed; }
 .cs-kpi.cs-kpi-color{ border: none; }
 .cs-kpi.cs-kpi-color:focus{
   outline: none;
-  box-shadow: 0 0 0 4px rgba(249,115,22,0.16);
+  box-shadow: 0 0 0 4px rgba(255,0,0,0.16);
 }
 .cs-kpi .label{ color: #777; font-size: 12px; font-weight: 500; letter-spacing: 0.02em; }
 .cs-kpi .value{ margin-top: 8px; font-size: 18px; font-weight: 750; letter-spacing: 0.3px; color: #f2f2f2; }
@@ -516,7 +516,7 @@ button, input { font: inherit; }
   content:"";
   position:absolute;
   inset:0;
-  background: var(--cs-kpi-bg, linear-gradient(135deg, rgba(249,115,22,0.25), rgba(0,0,0,0.30)));
+  background: var(--cs-kpi-bg, linear-gradient(135deg, rgba(255,0,0,0.25), rgba(0,0,0,0.30)));
   opacity: 0.9;
 }
 /* Flag stripe cards — overlay oscuro sobre franjas (igual que concepto) */
@@ -544,7 +544,7 @@ button, input { font: inherit; }
   background: rgba(255,120,20,0.18);
   border: 1px solid rgba(255,120,20,0.28);
   color: #FF9030;
-  box-shadow: 0 4px 12px rgba(255,80,0,0.18);
+  box-shadow: 0 4px 12px rgba(255,0,0,0.18);
   display: grid;
   place-items: center;
   margin-bottom: 14px;
@@ -579,7 +579,7 @@ button, input { font: inherit; }
   content:"";
   position:absolute;
   inset:-40%;
-  background: radial-gradient(closest-side at 30% 30%, rgba(249,115,22,0.10), transparent 55%);
+  background: radial-gradient(closest-side at 30% 30%, rgba(255,0,0,0.10), transparent 55%);
   filter: blur(22px);
   opacity: 0.7;
 }
@@ -640,8 +640,8 @@ button, input { font: inherit; }
   outline: none;
 }
 .cs-field:focus{
-  border-color: rgba(249,115,22,0.5);
-  box-shadow: 0 0 0 3px rgba(249,115,22,0.12);
+  border-color: rgba(255,0,0,0.5);
+  box-shadow: 0 0 0 3px rgba(255,0,0,0.12);
 }
 
 .cs-row{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -694,7 +694,7 @@ button, input { font: inherit; }
 }
 .cs-table td{ color: #e0e0e0; }
 .cs-table tr:last-child td{ border-bottom: none; }
-.cs-table tbody tr:hover td{ background: rgba(249,115,22,0.04); }
+.cs-table tbody tr:hover td{ background: rgba(255,0,0,0.04); }
 .cs-tag{
   display: inline-flex;
   align-items: center;
@@ -718,10 +718,10 @@ button, input { font: inherit; }
 .cs-login-card{
   width: 100%;
   max-width: 520px;
-  border: 1px solid rgba(249,115,22,0.18);
+  border: 1px solid rgba(255,0,0,0.18);
   background: linear-gradient(160deg, #161616 0%, #111 100%);
   border-radius: 22px;
-  box-shadow: 0 32px 80px rgba(0,0,0,0.85), 0 0 40px rgba(249,115,22,0.10);
+  box-shadow: 0 32px 80px rgba(0,0,0,0.85), 0 0 40px rgba(255,0,0,0.10);
   padding: 0;
   position: relative;
   isolation: isolate;
@@ -736,7 +736,7 @@ button, input { font: inherit; }
   border-radius: 999px;
   border: 5px solid rgba(255,255,255,0.15);
   background: #111;
-  box-shadow: 0 28px 70px rgba(0,0,0,0.80), 0 10px 30px rgba(249,115,22,0.10);
+  box-shadow: 0 28px 70px rgba(0,0,0,0.80), 0 10px 30px rgba(255,0,0,0.10);
   overflow: hidden;
   z-index: 3;
 }
@@ -764,7 +764,7 @@ button, input { font: inherit; }
   inset:-18px;
   z-index:-1;
   background:
-    radial-gradient(420px 260px at 50% 20%, rgba(249,115,22,0.15), transparent 60%),
+    radial-gradient(420px 260px at 50% 20%, rgba(255,0,0,0.15), transparent 60%),
     radial-gradient(520px 320px at 50% 100%, rgba(0,0,0,0.75), transparent 65%);
   filter: blur(18px);
   opacity: 0.85;
@@ -780,7 +780,7 @@ button, input { font: inherit; }
 .cs-login-hero-top{
   padding: 112px 26px 18px;
   background:
-    linear-gradient(180deg, rgba(249,115,22,0.30), rgba(249,115,22,0.08)),
+    linear-gradient(180deg, rgba(255,0,0,0.30), rgba(255,0,0,0.08)),
     radial-gradient(700px 220px at 50% 0%, rgba(255,255,255,0.10), transparent 55%);
   border-bottom: 1px solid #1e1e1e;
   text-align: center;
@@ -822,8 +822,8 @@ button, input { font: inherit; }
 .cs-login-field svg{ width: 18px; height: 18px; flex: 0 0 auto; color: #555; }
 .cs-login-field input{ border: none; outline: none; background: transparent; color: var(--text); width: 100%; }
 .cs-login-field:focus-within{
-  border-color: rgba(249,115,22,0.45);
-  box-shadow: 0 0 0 3px rgba(249,115,22,0.10);
+  border-color: rgba(255,0,0,0.45);
+  box-shadow: 0 0 0 3px rgba(255,0,0,0.10);
 }
 .cs-login-cta{ margin-top: 14px; }
 .cs-login-cta .cs-btn{
@@ -869,7 +869,7 @@ button, input { font: inherit; }
 
 .cs-is-register .cs-login-hero-top{
   background:
-    linear-gradient(180deg, rgba(249,115,22,0.40), rgba(249,115,22,0.12)),
+    linear-gradient(180deg, rgba(255,0,0,0.40), rgba(255,0,0,0.12)),
     radial-gradient(700px 220px at 50% 0%, rgba(255,255,255,0.12), transparent 55%);
 }
 .cs-login-footer .line{
@@ -883,8 +883,8 @@ button, input { font: inherit; }
 }
 .cs-login-footer .dot{
   width: 6px; height: 6px; border-radius: 999px;
-  background: #f97316;
-  box-shadow: 0 0 0 4px rgba(249,115,22,0.12);
+  background: #ff0000;
+  box-shadow: 0 0 0 4px rgba(255,0,0,0.12);
 }
 .cs-login-head{ display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
 .cs-login-head h1{ margin: 0; font-size: 18px; letter-spacing: 0.4px; }
@@ -962,8 +962,8 @@ button, input { font: inherit; }
   transition: background 0.2s ease;
 }
 .cs-sip-status-toggle.cs-sip-status-on .cs-sip-status-track{
-  background: rgba(249,115,22,0.25) !important;
-  border-color: rgba(249,115,22,0.4) !important;
+  background: rgba(255,0,0,0.25) !important;
+  border-color: rgba(255,0,0,0.4) !important;
 }
 .cs-sip-status-thumb{
   width: 18px;
@@ -974,7 +974,7 @@ button, input { font: inherit; }
   transition: transform 0.16s ease, background 0.2s ease;
 }
 .cs-sip-status-toggle.cs-sip-status-on .cs-sip-status-thumb{
-  background: #f97316 !important;
+  background: #ff0000 !important;
   transform: translateX(18px);
 }
 
@@ -982,9 +982,9 @@ button, input { font: inherit; }
 .cs-ui-badge{
   font-size: 10px;
   font-weight: 700;
-  color: #f97316;
-  background: rgba(249,115,22,0.12);
-  border: 1px solid rgba(249,115,22,0.35);
+  color: #ff0000;
+  background: rgba(255,0,0,0.12);
+  border: 1px solid rgba(255,0,0,0.35);
   padding: 2px 6px;
   border-radius: 4px;
   letter-spacing: 0.05em;
@@ -1121,9 +1121,9 @@ button, input { font: inherit; }
   perspective-origin: 52% 42%;
   filter:
     drop-shadow(0 38px 85px rgba(0,0,0,0.95))
-    drop-shadow(0 0   28px rgba(249,115,22,1))
-    drop-shadow(0 0   65px rgba(249,115,22,0.6))
-    drop-shadow(0 0  130px rgba(249,115,22,0.34));
+    drop-shadow(0 0   28px rgba(255,0,0,1))
+    drop-shadow(0 0   65px rgba(255,0,0,0.6))
+    drop-shadow(0 0  130px rgba(255,0,0,0.34));
 }
 
 /* ── MARCO TITANIO NARANJA ── */
@@ -1181,8 +1181,8 @@ button, input { font: inherit; }
     26px 44px 90px rgba(0,0,0,0.90),
     12px 20px 44px rgba(0,0,0,0.60),
     5px  9px  18px rgba(0,0,0,0.40),
-    -6px 6px 100px rgba(249,115,22,0.40),
-    0   0  140px rgba(249,115,22,0.18),
+    -6px 6px 100px rgba(255,0,0,0.40),
+    0   0  140px rgba(255,0,0,0.18),
     inset 0  2px 2px rgba(255,215,165,0.60),
     inset 2px 0  2px rgba(255,200,140,0.40),
     inset -2px 0 3px rgba(0,0,0,0.40),
@@ -1192,8 +1192,8 @@ button, input { font: inherit; }
 .cs-phone-perspective:has(.cs-phone-frame.cs-phone-active) {
   filter:
     drop-shadow(0 52px 100px rgba(0,0,0,0.98))
-    drop-shadow(0 0   24px rgba(249,115,22,0.95))
-    drop-shadow(0 0   60px rgba(249,115,22,0.50));
+    drop-shadow(0 0   24px rgba(255,0,0,0.95))
+    drop-shadow(0 0   60px rgba(255,0,0,0.50));
 }
 
 /* Brillo metálico que barre el marco */
@@ -1391,7 +1391,7 @@ button, input { font: inherit; }
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 130% 90% at 20% 10%, rgba(249,115,22,0.22) 0%, transparent 50%),
+    radial-gradient(ellipse 130% 90% at 20% 10%, rgba(255,0,0,0.22) 0%, transparent 50%),
     radial-gradient(ellipse 100% 70% at 80% 90%, rgba(139,92,246,0.13) 0%, transparent 50%),
     radial-gradient(ellipse  70% 55% at 50% 50%, rgba(10,5,3,0.85) 0%, transparent 70%),
     linear-gradient(178deg, #0e080a 0%, #060406 100%);

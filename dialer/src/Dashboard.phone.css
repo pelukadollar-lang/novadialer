@@ -63,7 +63,7 @@
     inset 0 -1.5px 0 rgba(70, 25, 5, 0.85),
     inset 1.5px 0 0 rgba(255, 210, 150, 0.35),
     inset -1.5px 0 0 rgba(50, 15, 0, 0.5),
-    0 0 60px rgba(249, 115, 22, 0.25);
+    0 0 60px rgba(255, 0, 0, 0.25);
 }
 @keyframes pFloat {
   0%, 100% { translate: 0 0; }
@@ -149,7 +149,7 @@
   border-radius: 50%;
   background:
     radial-gradient(ellipse at center, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.45) 40%, transparent 72%),
-    radial-gradient(ellipse at center, rgba(249, 115, 22, 0.2), transparent 70%);
+    radial-gradient(ellipse at center, rgba(255, 0, 0, 0.2), transparent 70%);
   filter: blur(8px);
   transform: translateX(calc(var(--tx, 0) * -30px));
   transition: transform 380ms cubic-bezier(0.23, 1, 0.32, 1);
@@ -167,8 +167,8 @@
   translate: calc(var(--tx, 0) * -8px) calc(var(--ty, 0) * -8px);
   transition: translate 380ms cubic-bezier(0.23, 1, 0.32, 1);
   background:
-    radial-gradient(ellipse 120% 70% at 18% 8%, rgba(249, 115, 22, 0.3) 0%, transparent 55%),
-    radial-gradient(ellipse 90% 60% at 85% 100%, rgba(249, 115, 22, 0.14) 0%, transparent 60%),
+    radial-gradient(ellipse 120% 70% at 18% 8%, rgba(255, 0, 0, 0.3) 0%, transparent 55%),
+    radial-gradient(ellipse 90% 60% at 85% 100%, rgba(255, 0, 0, 0.14) 0%, transparent 60%),
     linear-gradient(178deg, #130a07 0%, #050303 100%);
 }
 .cs-phone-status {
@@ -187,7 +187,7 @@
 .cs-phone-status-icons { display: inline-flex; align-items: center; gap: 5px; }
 .cs-phone-lock-time {
   font-weight: 300;
-  text-shadow: 0 2px 18px rgba(249, 115, 22, 0.35);
+  text-shadow: 0 2px 18px rgba(255, 0, 0, 0.35);
   translate: calc(var(--tx, 0) * 5px) calc(var(--ty, 0) * 4px);
   transition: translate 380ms cubic-bezier(0.23, 1, 0.32, 1);
 }

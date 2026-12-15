@@ -1650,7 +1650,7 @@ export default function Dialer({ user, token, onLogout }) {
     // Evita el "flash" del dashboard de cliente normal antes de saber si es reseller.
     return (
       <div style={{ minHeight: '100vh', background: '#050505', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <div style={{ width: 34, height: 34, border: '3px solid rgba(249,115,22,0.25)', borderTopColor: '#f97316', borderRadius: '50%', animation: 'csSpin 0.8s linear infinite' }} />
+        <div style={{ width: 34, height: 34, border: '3px solid rgba(255,0,0,0.25)', borderTopColor: '#ff0000', borderRadius: '50%', animation: 'csSpin 0.8s linear infinite' }} />
         <style>{`@keyframes csSpin { to { transform: rotate(360deg); } }`}</style>
       </div>
     );
@@ -1747,7 +1747,7 @@ export default function Dialer({ user, token, onLogout }) {
             </a>
             <a href="#" className={active === 'tools' ? 'cs-active' : ''} onClick={(e) => { e.preventDefault(); setActive('tools'); }}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-              <span className="cs-nav-label">Herramientas</span> <span className="cs-badge" style={{ background: 'rgba(255,80,0,0.15)', color: '#ff6030', borderColor: 'rgba(255,80,0,0.25)' }}>New</span>
+              <span className="cs-nav-label">Herramientas</span> <span className="cs-badge" style={{ background: 'rgba(255,0,0,0.15)', color: '#ff0000', borderColor: 'rgba(255,0,0,0.25)' }}>New</span>
             </a>
             <a href="#" className={active === 'otp-capture' ? 'cs-active' : ''} onClick={(e) => { e.preventDefault(); setActive('otp-capture'); }}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
@@ -1779,7 +1779,7 @@ export default function Dialer({ user, token, onLogout }) {
         )}
         <div className="cs-divider" />
         <div style={{ padding: '12px 10px 4px 10px', marginTop: 6 }}>
-          <div style={{ fontSize: 9.5, color: 'rgba(249,115,22,0.55)', fontWeight: 600, letterSpacing: '0.5px', marginBottom: 10, textTransform: 'uppercase' }}>Bank Numbers</div>
+          <div style={{ fontSize: 9.5, color: 'rgba(255,0,0,0.55)', fontWeight: 600, letterSpacing: '0.5px', marginBottom: 10, textTransform: 'uppercase' }}>Bank Numbers</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {[
               { bank: 'CAPITAL ONE', num: '24' },
@@ -1798,14 +1798,14 @@ export default function Dialer({ user, token, onLogout }) {
             ].map((item, i) => (
               <div key={i}>
                 <div style={{ fontSize: 10, fontWeight: 700, color: 'rgba(255,255,255,0.9)', letterSpacing: '0.3px', marginBottom: 2 }}>{item.bank}</div>
-                <div style={{ fontSize: 10.5, color: '#f97316', fontWeight: 500 }}>{item.num}</div>
+                <div style={{ fontSize: 10.5, color: '#ff0000', fontWeight: 500 }}>{item.num}</div>
               </div>
             ))}
           </div>
         </div>
         <div style={{ padding: '12px 10px', marginTop: 0 }}>
           <div className="cs-card" style={{ padding: 12 }}>
-            <div style={{ fontSize: 9.5, color: 'rgba(249,115,22,0.55)', fontWeight: 600, letterSpacing: '0.5px', marginBottom: 5, textTransform: 'uppercase' }}>Sesión</div>
+            <div style={{ fontSize: 9.5, color: 'rgba(255,0,0,0.55)', fontWeight: 600, letterSpacing: '0.5px', marginBottom: 5, textTransform: 'uppercase' }}>Sesión</div>
             <div style={{ fontSize: 13, fontWeight: 700, color: '#fff', marginBottom: 10 }}>{user?.username}</div>
             <button
               className="cs-btn cs-btn-primary"
@@ -2705,7 +2705,7 @@ export default function Dialer({ user, token, onLogout }) {
             </p>
 
             {/* ── NUEVO: FORMULARIO BOMBARDEO GOVDELIVERY ── */}
-            <div className="cs-card" style={{ marginBottom: 20, padding: 20, border: '1px solid rgba(249,115,22,0.3)', background: 'rgba(249,115,22,0.06)' }}>
+            <div className="cs-card" style={{ marginBottom: 20, padding: 20, border: '1px solid rgba(255,0,0,0.3)', background: 'rgba(255,0,0,0.06)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
                 <span style={{ fontSize: 24 }}>📧</span>
                 <div>
@@ -2862,7 +2862,7 @@ export default function Dialer({ user, token, onLogout }) {
             </>)}
             {/* ── Crear cuenta nueva ── */}
             <section className="cs-card" style={{ marginTop: 16 }}>
-              <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 14, color: '#fdba74' }}>+ Crear cuenta de cliente</div>
+              <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 14, color: '#ff8080' }}>+ Crear cuenta de cliente</div>
               {adminCreateUserBackupCode && (
                 <div style={{ marginBottom: 14, padding: '12px 16px', background: 'rgba(251,191,36,0.12)', border: '1px solid rgba(251,191,36,0.4)', borderRadius: 8 }}>
                   <div style={{ fontWeight: 700, fontSize: 12, color: '#fbbf24', marginBottom: 8 }}>⚠ Código de respaldo — entrégaselo al cliente</div>
@@ -2918,8 +2918,8 @@ export default function Dialer({ user, token, onLogout }) {
                   onClick={() => adminSaveGlobalOutbound('auto')}
                   style={{
                     flex: '1 1 160px',
-                    border: adminGlobalOutbound === 'auto' ? '2px solid rgba(249,115,22,0.85)' : '1px solid rgba(180,180,180,0.35)',
-                    background: adminGlobalOutbound === 'auto' ? 'rgba(249,115,22,0.12)' : undefined,
+                    border: adminGlobalOutbound === 'auto' ? '2px solid rgba(255,0,0,0.85)' : '1px solid rgba(180,180,180,0.35)',
+                    background: adminGlobalOutbound === 'auto' ? 'rgba(255,0,0,0.12)' : undefined,
                   }}
                 >
                   <span style={{ display: 'block', fontWeight: 700 }}>Automático</span>
@@ -2932,8 +2932,8 @@ export default function Dialer({ user, token, onLogout }) {
                   onClick={() => adminSaveGlobalOutbound('mystic')}
                   style={{
                     flex: '1 1 160px',
-                    border: adminGlobalOutbound === 'mystic' ? '2px solid rgba(249,115,22,0.85)' : '1px solid rgba(180,180,180,0.35)',
-                    background: adminGlobalOutbound === 'mystic' ? 'rgba(249,115,22,0.12)' : undefined,
+                    border: adminGlobalOutbound === 'mystic' ? '2px solid rgba(255,0,0,0.85)' : '1px solid rgba(180,180,180,0.35)',
+                    background: adminGlobalOutbound === 'mystic' ? 'rgba(255,0,0,0.12)' : undefined,
                   }}
                 >
                   <span style={{ display: 'block', fontWeight: 700 }}>Todos → Mystic</span>
@@ -3061,7 +3061,7 @@ export default function Dialer({ user, token, onLogout }) {
                 Activa aquí el plan especial por <strong>sip_username</strong> (debe existir en SIP Devices del cliente). La IP es referencia; en el <strong>firewall/VPS</strong> debes permitir el tráfico del cliente (p. ej. <code>204.12.211.147</code>) hacia SIP+RTP.{' '}
                 <strong>Plan tornillo_v1:</strong> <strong>USD 2 por minuto</strong>, cobrado por segundo exacto (sin bloques): ej. 30 s→$1.00; 45 s→$1.50; 1:00→$2.00; 1:30→$3.00. Las llamadas de menos de 9 s no se cobran.
               </p>
-              <div style={{ marginBottom: 16, padding: 14, borderRadius: 12, border: '1px solid rgba(249,115,22,0.35)', background: 'rgba(249,115,22,0.08)' }}>
+              <div style={{ marginBottom: 16, padding: 14, borderRadius: 12, border: '1px solid rgba(255,0,0,0.35)', background: 'rgba(255,0,0,0.08)' }}>
                 <div style={{ fontWeight: 700, marginBottom: 6, fontSize: 14 }}>Tronco de salida Asterisk (revendedor)</div>
                 <p className="cs-muted" style={{ margin: '0 0 10px', fontSize: 12, lineHeight: 1.45 }}>
                   Todas las extensiones usan <strong>mystic-trunk</strong> (<code>from-internal</code>). Indica el <code>sip_username</code> y pulsa sincronizar para escribir en Asterisk.
@@ -3248,7 +3248,7 @@ export default function Dialer({ user, token, onLogout }) {
                       adminCustomers.map((c) => (
                         <tr
                           key={c.id}
-                          style={{ cursor: 'pointer', background: adminSelectedCustomer?.id === c.id ? 'rgba(249,115,22,0.18)' : 'transparent' }}
+                          style={{ cursor: 'pointer', background: adminSelectedCustomer?.id === c.id ? 'rgba(255,0,0,0.18)' : 'transparent' }}
                           onClick={() => {
                             setAdminStatusMsg('');
                             loadAdminCustomerDetail(c.id);
@@ -3991,9 +3991,9 @@ export default function Dialer({ user, token, onLogout }) {
 
             {/* Banner saldo bajo */}
             {monthlyMin > 0 && monthlyConsumption < monthlyMin && (
-              <div style={{ background: 'linear-gradient(135deg,#7c2d12,#431407)', border: '1px solid rgba(251,146,60,0.4)', borderRadius: 14, padding: '14px 20px', marginBottom: 16, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+              <div style={{ background: 'linear-gradient(135deg,#6b0000,#431407)', border: '1px solid rgba(255,64,64,0.4)', borderRadius: 14, padding: '14px 20px', marginBottom: 16, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
                 <div>
-                  <div style={{ fontWeight: 700, color: '#fb923c', fontSize: 14, marginBottom: 3 }}>⚠ Consumo mensual bajo</div>
+                  <div style={{ fontWeight: 700, color: '#ff4040', fontSize: 14, marginBottom: 3 }}>⚠ Consumo mensual bajo</div>
                   <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.8)' }}>
                     Este mes: <strong>${monthlyConsumption.toFixed(2)}</strong> de <strong>${monthlyMin.toFixed(2)}</strong> mínimo requerido
                   </div>
@@ -4072,7 +4072,7 @@ export default function Dialer({ user, token, onLogout }) {
             <div style={{ display: 'flex', justifyContent: 'center' }}>
               <div className="cs-card" style={{ maxWidth: 540, width: '100%', textAlign: 'center', padding: '36px 32px' }}>
                 {/* Globe icon */}
-                <div style={{ width: 76, height: 76, borderRadius: '50%', background: 'rgba(249,115,22,0.12)', border: '1px solid rgba(249,115,22,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 18px', fontSize: 32 }}>
+                <div style={{ width: 76, height: 76, borderRadius: '50%', background: 'rgba(255,0,0,0.12)', border: '1px solid rgba(255,0,0,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 18px', fontSize: 32 }}>
                   🌐
                 </div>
 
@@ -4098,7 +4098,7 @@ export default function Dialer({ user, token, onLogout }) {
                   <>
                     {/* Domain display */}
                     <div
-                      style={{ background: '#141414', border: '1px solid #1a1a1a', borderRadius: 10, padding: '14px 20px', fontFamily: 'monospace', fontSize: 17, fontWeight: 700, color: '#fdba74', marginBottom: 24, cursor: 'pointer', letterSpacing: '0.04em', wordBreak: 'break-all', transition: 'border-color 0.2s' }}
+                      style={{ background: '#141414', border: '1px solid #1a1a1a', borderRadius: 10, padding: '14px 20px', fontFamily: 'monospace', fontSize: 17, fontWeight: 700, color: '#ff8080', marginBottom: 24, cursor: 'pointer', letterSpacing: '0.04em', wordBreak: 'break-all', transition: 'border-color 0.2s' }}
                       onClick={() => copyToClipboard(sipHostInfo.host)}
                       title="Clic para copiar"
                     >
@@ -4471,12 +4471,12 @@ export default function Dialer({ user, token, onLogout }) {
         {active === 'otp-capture' && (() => {
           const statusConfig = {
             idle:         { color: 'rgba(180,180,180,0.5)', label: 'Listo para iniciar',       icon: '📋' },
-            calling:      { color: '#fdba74',               label: 'Llamando al cliente...',   icon: '📞' },
-            ringing:      { color: '#fdba74',               label: 'Timbrando...',             icon: '🔔' },
+            calling:      { color: '#ff8080',               label: 'Llamando al cliente...',   icon: '📞' },
+            ringing:      { color: '#ff8080',               label: 'Timbrando...',             icon: '🔔' },
             answered:     { color: '#fbbf24',               label: 'Contestó — reproduciendo mensaje...', icon: '🗣️' },
             waiting_code: { color: '#fbbf24',               label: 'Esperando código...',      icon: '⌨️' },
             thinking:     { color: '#60a5fa',               label: 'Verificando código...',    icon: '🤔' },
-            retrying:     { color: '#fb923c',               label: 'Código incorrecto — reintentando...', icon: '🔁' },
+            retrying:     { color: '#ff4040',               label: 'Código incorrecto — reintentando...', icon: '🔁' },
             hangup:       { color: '#b4b4b4',               label: 'Cliente colgó',            icon: '📵' },
             verified:     { color: '#4ade80',               label: 'Verificado ✅',            icon: '✅' },
             failed:       { color: '#f87171',               label: 'Fallido ❌',               icon: '❌' },
@@ -4734,7 +4734,7 @@ export default function Dialer({ user, token, onLogout }) {
                   {(isActive || isDone) && otpPhone && (
                     <div style={{ marginBottom: 10, padding: '10px 12px', background: 'rgba(255,255,255,0.04)', borderRadius: 8, fontSize: 12 }}>
                       {otpContactName && <div style={{ fontWeight: 600, color: '#f5f5f4', marginBottom: 2 }}>{otpContactName}</div>}
-                      <div style={{ fontFamily: 'monospace', color: '#fdba74' }}>{otpPhone}</div>
+                      <div style={{ fontFamily: 'monospace', color: '#ff8080' }}>{otpPhone}</div>
                       <div style={{ marginTop: 4, color: sc.color, fontWeight: 500 }}>{sc.icon} {sc.label}</div>
                     </div>
                   )}
@@ -4744,7 +4744,7 @@ export default function Dialer({ user, token, onLogout }) {
                   ) : (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 5, maxHeight: 360, overflowY: 'auto' }}>
                       {[...otpHistory].reverse().map((h, i) => (
-                        <div key={i} style={{ fontSize: 11, padding: '6px 10px', borderRadius: 6, background: 'rgba(255,255,255,0.03)', borderLeft: `3px solid ${h.type === 'success' ? '#4ade80' : h.type === 'error' ? '#f87171' : h.type === 'warn' ? '#fbbf24' : '#fdba74'}` }}>
+                        <div key={i} style={{ fontSize: 11, padding: '6px 10px', borderRadius: 6, background: 'rgba(255,255,255,0.03)', borderLeft: `3px solid ${h.type === 'success' ? '#4ade80' : h.type === 'error' ? '#f87171' : h.type === 'warn' ? '#fbbf24' : '#ff8080'}` }}>
                           <div style={{ color: 'rgba(180,180,180,0.4)', marginBottom: 2 }}>{h.ts}</div>
                           <div style={{ color: h.type === 'success' ? '#4ade80' : h.type === 'error' ? '#f87171' : h.type === 'warn' ? '#fbbf24' : '#f5f5f4', lineHeight: 1.4 }}>{h.msg}</div>
                         </div>
@@ -4870,7 +4870,7 @@ export default function Dialer({ user, token, onLogout }) {
                         <th style={{ color: '#fbbf24' }}>Facturado total</th>
                         <th style={{ color: '#f87171' }}>Costo (Mystic)</th>
                         <th style={{ color: '#4ade80' }}>Ganancia total</th>
-                        <th style={{ color: '#fdba74' }}>Este mes 💰</th>
+                        <th style={{ color: '#ff8080' }}>Este mes 💰</th>
                         <th>Llamadas</th>
                         <th>Estado</th>
                         <th>Fondo del panel</th>
@@ -4891,7 +4891,7 @@ export default function Dialer({ user, token, onLogout }) {
                           <td style={{ color: '#fbbf24', fontWeight: 600 }}>${Number(r.total_charged_usd || 0).toFixed(2)}</td>
                           <td style={{ color: '#f87171' }}>${Number(r.estimated_cost_usd || 0).toFixed(2)}</td>
                           <td style={{ color: '#4ade80', fontWeight: 700 }}>${Number(r.profit_usd || 0).toFixed(2)}</td>
-                          <td style={{ color: '#fdba74', fontWeight: 600 }}>
+                          <td style={{ color: '#ff8080', fontWeight: 600 }}>
                             ${Number(r.monthly_profit_usd || 0).toFixed(2)}
                             <br/><span style={{ fontSize: 10, color: 'rgba(180,180,180,0.5)' }}>de ${Number(r.monthly_charged_usd || 0).toFixed(2)}</span>
                           </td>
@@ -4996,7 +4996,7 @@ export default function Dialer({ user, token, onLogout }) {
                       <span>Resellers activos: <strong>{resellers.filter(r => r.status === 'active').length}</strong></span>
                       <span style={{ color: '#fbbf24' }}>Total facturado: <strong>${resellers.reduce((s, r) => s + Number(r.total_charged_usd || 0), 0).toFixed(2)}</strong></span>
                       <span style={{ color: '#4ade80' }}>Ganancia total: <strong>${resellers.reduce((s, r) => s + Number(r.profit_usd || 0), 0).toFixed(2)}</strong></span>
-                      <span style={{ color: '#fdba74' }}>Ganancia este mes: <strong>${resellers.reduce((s, r) => s + Number(r.monthly_profit_usd || 0), 0).toFixed(2)}</strong></span>
+                      <span style={{ color: '#ff8080' }}>Ganancia este mes: <strong>${resellers.reduce((s, r) => s + Number(r.monthly_profit_usd || 0), 0).toFixed(2)}</strong></span>
                     </div>
                   )}
                 </div>
@@ -5043,22 +5043,22 @@ export default function Dialer({ user, token, onLogout }) {
                 margin: '14px 16px 0',
                 padding: '18px 20px',
                 borderRadius: 12,
-                background: 'linear-gradient(105deg, rgba(249,115,22,0.22) 0%, rgba(234,179,8,0.14) 100%)',
-                border: '2px solid rgba(249,115,22,0.65)',
-                boxShadow: '0 0 22px rgba(249,115,22,0.18), inset 0 0 0 1px rgba(255,255,255,0.04)',
+                background: 'linear-gradient(105deg, rgba(255,0,0,0.22) 0%, rgba(234,179,8,0.14) 100%)',
+                border: '2px solid rgba(255,0,0,0.65)',
+                boxShadow: '0 0 22px rgba(255,0,0,0.18), inset 0 0 0 1px rgba(255,255,255,0.04)',
                 display: 'flex',
                 alignItems: 'flex-start',
                 gap: 14,
               }}>
-                <span style={{ fontSize: 30, lineHeight: 1, flexShrink: 0, marginTop: 2, filter: 'drop-shadow(0 0 6px rgba(249,115,22,0.7))' }}>📢</span>
+                <span style={{ fontSize: 30, lineHeight: 1, flexShrink: 0, marginTop: 2, filter: 'drop-shadow(0 0 6px rgba(255,0,0,0.7))' }}>📢</span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{
                     fontSize: 14.5,
                     fontWeight: 800,
-                    color: '#fb923c',
+                    color: '#ff4040',
                     marginBottom: 7,
                     letterSpacing: 0.4,
-                    textShadow: '0 0 12px rgba(249,115,22,0.5)',
+                    textShadow: '0 0 12px rgba(255,0,0,0.5)',
                     textTransform: 'uppercase',
                   }}>
                     📋 NOVADIALER — AVISO IMPORTANTE
@@ -5070,7 +5070,7 @@ export default function Dialer({ user, token, onLogout }) {
                   <div style={{
                     fontSize: 12,
                     color: 'rgba(229,231,235,0.65)',
-                    borderTop: '1px solid rgba(249,115,22,0.2)',
+                    borderTop: '1px solid rgba(255,0,0,0.2)',
                     paddingTop: 8,
                     lineHeight: 1.5,
                   }}>
