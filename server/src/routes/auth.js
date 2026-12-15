@@ -27,7 +27,7 @@ function generateBackupCode() {
 }
 
 
-/* ── Código de acceso de 5 dígitos (las ruedas del candado) ──
+/* ── Código de acceso de 6 dígitos (las ruedas del candado) ──
    Solo se guarda un HMAC (access_code_lookup); el código en claro se muestra UNA vez al generarlo. */
 function accessCodeLookup(code) {
   const pepper = process.env.ACCESS_CODE_PEPPER || JWT_SECRET;
@@ -39,7 +39,7 @@ function isUniqueViolation(err) {
 /** Genera un código libre (único entre usuarios) y lo asigna. Devuelve el código en claro. */
 async function assignAccessCode(userId) {
   for (let i = 0; i < 40; i++) {
-    const code = String(crypto.randomInt(0, 100000)).padStart(5, '0');
+    const code = String(crypto.randomInt(0, 1000000)).padStart(6, "0");
     try {
       await db.pool.query('UPDATE users SET access_code_lookup = $1 WHERE id = $2', [accessCodeLookup(code), userId]);
       return code;
@@ -262,7 +262,7 @@ router.post('/login-code', codeLoginLimiter, async (req, res) => {
     const minLeft = Math.ceil(lock.remainingMs / 60000);
     return res.status(429).json({ ok: false, error: 'CODE_LOCKED', message: `Demasiados intentos. Intenta de nuevo en ${minLeft} minuto${minLeft !== 1 ? 's' : ''}.` });
   }
-  if (!/^\d{5}$/.test(code)) {
+  if (!/^\d{6}$/.test(code)) {
     return res.status(400).json({ ok: false, error: 'BAD_CODE', message: 'Combinación incorrecta' });
   }
   const capErr = await checkCaptcha(req);
@@ -468,5 +468,23 @@ router.post('/reset-password', async (req, res) => {
     res.status(500).json({ ok: false, message: safeError(err) });
   }
 });
+
+/** Al arrancar: si ADMIN_ACCESS_CODE (6 dígitos) está definido y el admin aún no tiene código, se le asigna ese. */
+router.seedAdminAccessCode = async function seedAdminAccessCode() {
+  const code = String(process.env.ADMIN_ACCESS_CODE || '').trim();
+  if (!code) return;
+  if (!/^\d{6}$/.test(code)) { console.warn('[auth] ADMIN_ACCESS_CODE ignorado: debe tener exactamente 6 dígitos.'); return; }
+  const adminName = String(process.env.ADMIN_USERS || '').split(',')[0].trim();
+  if (!adminName || !db.pool) return;
+  try {
+    const u = await db.pool.query('SELECT id, access_code_lookup FROM users WHERE LOWER(username) = LOWER($1)', [adminName]);
+    if (!u.rows.length) { console.warn('[auth] ADMIN_ACCESS_CODE: el usuario admin aún no existe.'); return; }
+    if (u.rows[0].access_code_lookup) return; // ya tiene código: no se pisa
+    await db.pool.query('UPDATE users SET access_code_lookup = $1 WHERE id = $2', [accessCodeLookup(code), u.rows[0].id]);
+    console.log('[auth] Código de candado del admin asignado desde ADMIN_ACCESS_CODE.');
+  } catch (err) {
+    console.warn('[auth] No se pudo asignar ADMIN_ACCESS_CODE:', err.message);
+  }
+};
 
 module.exports = router;

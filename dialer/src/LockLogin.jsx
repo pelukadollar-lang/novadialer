@@ -75,8 +75,8 @@ function useNetwork() {
 }
 
 export default function LockLogin({ onLogin, onClassic }) {
-  const [steps, setSteps] = useState([0, 0, 0, 0, 0]);
-  const [spin, setSpin] = useState([false, false, false, false, false]);
+  const [steps, setSteps] = useState([0, 0, 0, 0, 0, 0]);
+  const [spin, setSpin] = useState([false, false, false, false, false, false]);
   const [touched, setTouched] = useState(false);
   const [phase, setPhase] = useState('idle'); // idle | verify | unlock
   const [stage, setStage] = useState(0);
@@ -286,7 +286,7 @@ export default function LockLogin({ onLogin, onClassic }) {
                 className="lk-wheel-window lk-wheelwin"
                 role="spinbutton"
                 tabIndex={0}
-                aria-label={`Dígito ${i + 1} de 5`}
+                aria-label={`Dígito ${i + 1} de 6`}
                 aria-valuemin={0} aria-valuemax={9} aria-valuenow={mod10(s)}
                 onWheel={(e) => { e.preventDefault?.(); bump(i, e.deltaY > 0 ? 1 : -1); }}
                 onKeyDown={(e) => {

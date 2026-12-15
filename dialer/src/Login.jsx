@@ -22,7 +22,7 @@ function NewCodeModal({ code, onDone }) {
     <div className="lk-modal" role="dialog" aria-modal="true" aria-label="Tu código de acceso">
       <div className="lk-modal-card">
         <h2>Tu combinación del candado</h2>
-        <p>Desde ahora entras con estas 5 ruedas, sin usuario. <b>Anótala ahora</b>: por seguridad no se vuelve a mostrar.</p>
+        <p>Desde ahora entras con estas 6 ruedas, sin usuario. <b>Anótala ahora</b>: por seguridad no se vuelve a mostrar.</p>
         <div className="lk-modal-digits" aria-label={`Código ${code.split('').join(' ')}`}>
           {code.split('').map((d, i) => <span key={i}>{d}</span>)}
         </div>

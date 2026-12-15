@@ -226,6 +226,12 @@ app.get('/api/build-info', (req, res) => {
   }
 
   try {
+    await require('./routes/auth').seedAdminAccessCode();
+  } catch (err) {
+    console.error('[startup] seedAdminAccessCode:', err.message);
+  }
+
+  try {
     const cryptoDepositChecker = require('./cryptoDepositChecker');
     cryptoDepositChecker.start();
   } catch (err) {
