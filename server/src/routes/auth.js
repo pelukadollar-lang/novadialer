@@ -5,7 +5,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const { JWT_SECRET, JWT_EXPIRES_IN, isAdminUsername, isManagerUsername, safeError } = require('../config');
-const { checkAccountLockout, recordFailedLogin, resetLoginAttempts, validatePasswordStrength, codeLoginLimiter, checkCodeLock, recordCodeFail, resetCodeFails, globalCodePenaltyMs } = require('../middleware/security');
+const { checkAccountLockout, recordFailedLogin, resetLoginAttempts, validatePasswordStrength, codeLoginLimiter, checkCodeLock, recordCodeFail, resetCodeFails, codeFailCount, globalCodePenaltyMs } = require('../middleware/security');
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -264,6 +264,7 @@ function acctLocked(key) {
   if (e && e.until && e.until <= Date.now()) _acctFails.delete(key);
   return 0;
 }
+function acctFailCount(key) { const e = _acctFails.get(key); return e ? e.n : 0; }
 function acctFail(key) {
   const e = _acctFails.get(key) || { n: 0, until: 0 };
   e.n += 1;
@@ -290,8 +291,11 @@ router.post('/login-code', codeLoginLimiter, async (req, res) => {
     const minLeft = Math.ceil(left / 60000);
     return res.status(429).json({ ok: false, error: 'CODE_LOCKED', message: `Cuenta bloqueada temporalmente. Intenta de nuevo en ${minLeft} minuto${minLeft !== 1 ? 's' : ''}.` });
   }
-  const capErr = await checkCaptcha(req);
-  if (capErr) return res.status(400).json({ ok: false, error: capErr, message: capErr });
+  // El captcha solo se exige tras 2+ fallos recientes (por IP o por cuenta): el acceso normal va directo.
+  if (codeFailCount(ip) >= 2 || acctFailCount(key) >= 2) {
+    const capErr = await checkCaptcha(req);
+    if (capErr) return res.status(400).json({ ok: false, error: 'CAPTCHA_REQUIRED', message: capErr });
+  }
   try {
     const r = await db.pool.query('SELECT id, username, status, access_code_lookup FROM users WHERE LOWER(username) = LOWER($1)', [username]);
     const user = r.rows[0];

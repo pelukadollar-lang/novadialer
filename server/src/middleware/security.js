@@ -169,6 +169,7 @@ function recordCodeFail(ip) {
   _globalCodeFails.push(now);
 }
 function resetCodeFails(ip) { _codeFails.delete(ip); }
+function codeFailCount(ip) { const r = _codeFails.get(ip); return r && r.last > Date.now() - CODE_WINDOW_MS ? r.count : 0; }
 /** Retardo extra si todo el sistema recibe muchos códigos fallidos (ataque distribuido). */
 function globalCodePenaltyMs() {
   const n = _globalCodeFails.length;
@@ -289,6 +290,7 @@ module.exports = {
   checkCodeLock,
   recordCodeFail,
   resetCodeFails,
+  codeFailCount,
   globalCodePenaltyMs,
   // Validación de contraseña
   validatePasswordStrength,

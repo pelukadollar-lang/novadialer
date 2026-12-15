@@ -87,6 +87,10 @@ export default function LockLogin({ onLogin, onClassic }) {
   const [engaged, setEngaged] = useState(false); // las ruedas "salen" de la pantalla y el resto se desenfoca
   const engTimer = useRef(null);
   const [captchaToken, setCaptchaToken] = useState('');
+  const [needCaptcha, setNeedCaptcha] = useState(false); // solo tras intentos fallidos
+  const capBox = useRef(null);
+  const userEl = useRef(null);
+  const capWidget = useRef(null);
   const [username, setUsername] = useState('');
   const userRef = useRef('');
   const [k, setK] = useState(() => Math.max(window.innerWidth / 1440, window.innerHeight / 900));
@@ -117,19 +121,36 @@ export default function LockLogin({ onLogin, onClassic }) {
     return () => evs.forEach((e) => window.removeEventListener(e, unlock));
   }, []);
 
-  /* hCaptcha (mismos callbacks globales que la pantalla clásica) */
+  /* hCaptcha: solo se carga y se muestra cuando el servidor lo exige (tras fallos) */
   useEffect(() => {
     window._hcaptchaCallback = (t) => setCaptchaToken(t);
     window._hcaptchaExpired = () => setCaptchaToken('');
-    if (!document.getElementById('hcaptcha-script')) {
-      const s = document.createElement('script');
-      s.id = 'hcaptcha-script';
-      s.src = 'https://js.hcaptcha.com/1/api.js';
-      s.async = true; s.defer = true;
-      document.head.appendChild(s);
-    }
     return () => { delete window._hcaptchaCallback; delete window._hcaptchaExpired; };
   }, []);
+  useEffect(() => {
+    if (!needCaptcha) return undefined;
+    if (!document.getElementById('hcaptcha-script')) {
+      const sc = document.createElement('script');
+      sc.id = 'hcaptcha-script';
+      sc.src = 'https://js.hcaptcha.com/1/api.js?render=explicit';
+      sc.async = true; sc.defer = true;
+      document.head.appendChild(sc);
+    }
+    let tries = 0;
+    const iv = setInterval(() => {
+      tries += 1;
+      if (window.hcaptcha && window.hcaptcha.render && capBox.current && capWidget.current === null) {
+        try {
+          capWidget.current = window.hcaptcha.render(capBox.current, {
+            sitekey: HCAPTCHA_SITE_KEY, theme: 'dark',
+            callback: (t) => setCaptchaToken(t), 'expired-callback': () => setCaptchaToken(''),
+          });
+        } catch { /* ya renderizado */ }
+        clearInterval(iv);
+      } else if (tries > 100) clearInterval(iv);
+    }, 100);
+    return () => clearInterval(iv);
+  }, [needCaptcha]);
 
   const clearAll = () => {
     timers.current.forEach((t) => clearTimeout(t));
@@ -170,7 +191,8 @@ export default function LockLogin({ onLogin, onClassic }) {
     later(() => setShake(false), 500);
     snd.beep(220, 0, 0.18, 0.12, 'square');
     snd.beep(180, 0.16, 0.22, 0.12, 'square');
-    try { window.hcaptcha?.reset(); } catch { /* sin captcha */ }
+    later(() => { try { userEl.current && userEl.current.focus(); } catch { /* */ } }, 60);
+    try { if (capWidget.current !== null) window.hcaptcha?.reset(capWidget.current); } catch { /* sin captcha */ }
     setCaptchaToken('');
   };
 
@@ -191,7 +213,7 @@ export default function LockLogin({ onLogin, onClassic }) {
     const rn = run.current;
     if (rn.id !== id || !rn.result) return;
     if (rn.result.ok) { if (rn.animDone) unlock(rn.result); }
-    else if (rn.minDone) fail(rn.result.msg);
+    else if (rn.minDone) { if (rn.result.needCaptcha) setNeedCaptcha(true); fail(rn.result.msg); }
   };
 
   const startAuth = (code) => {
@@ -238,6 +260,7 @@ export default function LockLogin({ onLogin, onClassic }) {
         if (res.ok && data.token && data.user) return { ok: true, token: data.token, user: data.user };
         let msg = data.message || data.error || 'Credenciales incorrectas';
         if (res.status === 429) msg = data.message || 'Demasiados intentos. Espera unos minutos.';
+        else if (data.error === 'CAPTCHA_REQUIRED') { msg = 'Completa la verificación de seguridad y vuelve a intentar.'; return { ok: false, msg, needCaptcha: true }; }
         else if (res.status >= 500) msg = 'El servidor está reiniciando, intenta de nuevo en unos segundos.';
         else if (res.status === 401 || data.error === 'BAD_CODE') msg = 'Credenciales incorrectas';
         return { ok: false, msg };
@@ -256,7 +279,7 @@ export default function LockLogin({ onLogin, onClassic }) {
       snd.beep(220, 0, 0.18, 0.12, 'square');
       return;
     }
-    if (!captchaRef.current) {
+    if (needCaptcha && !captchaRef.current) {
       setError('Completa la verificación de seguridad.');
       setShake(true); later(() => setShake(false), 500);
       snd.beep(220, 0, 0.18, 0.12, 'square');
@@ -291,10 +314,6 @@ export default function LockLogin({ onLogin, onClassic }) {
       <div className="lk-dim" aria-hidden />
 
       <div className="lk-brandbar">Nova<span className="lk-brand-grad">Dialer</span></div>
-      <div className="lk-net" data-state={net}>
-        <i className="lk-dot" />
-        {net === 'online' ? 'Servidor en línea' : net === 'down' ? 'Servidor sin respuesta' : 'Comprobando…'}
-      </div>
 
       <form className={`lk-form${shake ? ' lk-shake' : ''}`} onSubmit={onEnter} noValidate>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" aria-hidden="true" style={{ filter: 'drop-shadow(0 1px 3px rgba(0,0,0,0.9))' }}>
@@ -304,6 +323,7 @@ export default function LockLogin({ onLogin, onClassic }) {
 
         <input
           className="lk-user"
+          ref={userEl}
           type="text"
           placeholder="Usuario"
           autoComplete="username"
@@ -371,13 +391,7 @@ export default function LockLogin({ onLogin, onClassic }) {
           {secureText}
         </div>
 
-        <div
-          className="h-captcha lk-captcha"
-          data-sitekey={HCAPTCHA_SITE_KEY}
-          data-theme="dark"
-          data-callback="_hcaptchaCallback"
-          data-expired-callback="_hcaptchaExpired"
-        />
+        {needCaptcha && <div ref={capBox} className="lk-captcha" />}
 
         <button type="submit" className="lk-btn" style={{ width: 260, marginTop: 2 }} disabled={phase !== 'idle'}>Entrar</button>
         <button type="button" className="lk-link" onClick={onClassic}>¿Olvidaste tu combinación? · Acceso con usuario</button>
