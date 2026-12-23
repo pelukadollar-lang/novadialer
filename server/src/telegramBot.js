@@ -46,14 +46,32 @@ function limited(key, max, windowMs) {
   return e.n > max;
 }
 
-const HELP = `<b>Glizzy Zaza — Bot</b>
-/vincular CODIGO — vincula tu cuenta (código de 6 dígitos, desde Settings en la web)
-/saldo — ver tu saldo
-/llamadas — tus últimas 5 llamadas
-/callerid NUMERO — cambiar el número de Caller ID (solo dígitos)
-/recargar MONTO — genera un link de pago (USD)
-/desvincular — desvincula esta cuenta del bot
-/ayuda — este mensaje`;
+const HELP = `<b>🤖 Glizzy Zaza — Menú</b>
+
+<b>💰 Cuenta</b>
+<code>/saldo</code>
+   Ver tu saldo disponible
+
+<code>/llamadas</code>
+   Tus últimas 5 llamadas
+
+<b>📞 Configuración</b>
+<code>/callerid 16097822030</code>
+   Cambiar tu número de Caller ID (solo dígitos)
+
+<b>💳 Pagos</b>
+<code>/recargar 20</code>
+   Generar un link de pago (monto en USD)
+
+<b>🔗 Vínculo con tu cuenta</b>
+<code>/vincular 123456</code>
+   Vincular con el código de 6 dígitos (Settings → Telegram, en la web)
+
+<code>/desvincular</code>
+   Desvincular esta cuenta del bot
+
+<code>/ayuda</code>
+   Mostrar este menú`;
 
 async function requireLinkedUser(chatId) {
   const userId = await telegramLink.getUserIdByChat(chatId);
