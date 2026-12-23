@@ -99,3 +99,74 @@ body::before { display: none !important; }
 
 .nd-sip-limit { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; font-size: 13px; font-weight: 700;
   color: #86efac; background: rgba(134,239,172,0.10); border: 1px solid rgba(134,239,172,0.4); cursor: help; }
+
+
+/* ===== Conecta tu teléfono (credenciales SIP) ===== */
+.nd-cred { margin: 16px 0 14px; padding: 18px 20px; border: 1px solid var(--d-line-strong); border-left: 3px solid var(--d-accent); border-radius: 14px;
+  background: linear-gradient(90deg, rgba(255,0,0,0.07), var(--d-ground) 55%); }
+.nd-cred-head { display: flex; align-items: center; gap: 10px; }
+.nd-cred-head h4 { margin: 0; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; font-weight: 800; }
+.nd-cred-ico { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; color: var(--d-accent); background: rgba(255,0,0,0.12); border: 1px solid rgba(255,60,60,0.35); }
+.nd-cred-pill { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; color: #86efac; padding: 5px 11px; border-radius: 999px; background: rgba(134,239,172,.1); border: 1px solid rgba(134,239,172,.35); }
+.nd-cred-pill i { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; }
+.nd-cred-sub { margin: 10px 0 14px; color: var(--d-ink-3); font-size: 13.5px; line-height: 1.5; }
+.nd-cred-box { border: 1px solid var(--d-line-strong); border-radius: 12px; overflow: hidden; background: rgba(6,8,12,0.55); }
+.nd-cred-box-top { display: flex; justify-content: space-between; gap: 12px; padding: 10px 16px; font: 600 12px ui-monospace, Consolas, monospace; color: var(--d-ink-3); border-bottom: 1px solid var(--d-line-strong); background: rgba(255,255,255,0.03); }
+.nd-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--d-accent); margin-right: 8px; }
+.nd-cred-row { display: grid; grid-template-columns: 120px minmax(0,1fr) auto; align-items: center; gap: 14px; padding: 13px 16px; border-bottom: 1px dashed rgba(255,255,255,0.09); }
+.nd-cred-row:last-child { border-bottom: 0; }
+.nd-cred-label { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--d-ink-3); font-weight: 700; }
+.nd-cred-val { font: 600 16px ui-monospace, Consolas, monospace; color: var(--d-ink); word-break: break-all; }
+.nd-cred-act { display: inline-flex; gap: 8px; }
+.nd-cred-btn { padding: 7px 14px; border-radius: 9px; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--d-ink-2, var(--d-ink)); background: rgba(255,255,255,0.04); border: 1px solid var(--d-line-strong); cursor: pointer; }
+.nd-cred-btn:hover:not(:disabled) { border-color: var(--d-accent); color: #fff; }
+.nd-cred-btn:disabled { opacity: .45; cursor: default; }
+.nd-cred-chip { display: inline-block; margin-left: 8px; padding: 3px 9px; font: 700 11px ui-monospace, Consolas, monospace; border: 1px solid var(--d-line-strong); border-radius: 7px; color: var(--d-ink-3); }
+.nd-cred-actions { margin-top: 14px; }
+.nd-cred-main { padding: 11px 20px; border-radius: 11px; font-weight: 800; font-size: 13px; letter-spacing: .04em; color: #fff; cursor: pointer; border: 1px solid rgba(255,80,80,.6); background: linear-gradient(180deg, #ff2b2b, #b80f0f); }
+.nd-cred-main:hover { filter: brightness(1.1); }
+.nd-cred-guide { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--d-line-strong); }
+.nd-cred-guide h5 { margin: 0 0 8px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--d-ink-3); }
+.nd-cred-guide ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 13.5px; line-height: 1.5; color: var(--d-ink-2, var(--d-ink)); }
+.nd-cred-guide em { font-style: normal; font-weight: 700; color: var(--d-ink); }
+.nd-cred-guide b { color: #fff; }
+@media (max-width: 700px) {
+  .nd-cred { padding: 14px; }
+  .nd-cred-row { grid-template-columns: 1fr; gap: 6px; }
+  .nd-cred-act { justify-self: start; }
+  .nd-cred-pill { display: none; }
+}
+
+/* ===== versión compacta ===== */
+.nd-cred { margin: 10px 0 10px; padding: 10px 12px; border-radius: 11px; max-width: 640px; }
+.nd-cred-head { gap: 8px; }
+.nd-cred-head h4 { font-size: 11px; letter-spacing: .1em; }
+.nd-cred-ico { width: 26px; height: 26px; border-radius: 8px; }
+.nd-cred-ico svg { width: 14px; height: 14px; }
+.nd-cred-pill { margin-left: 0; font-size: 10.5px; padding: 3px 8px; }
+.nd-cred-head .nd-cred-main { margin-left: auto; }
+.nd-cred-main { padding: 6px 12px; font-size: 11.5px; border-radius: 8px; }
+.nd-cred-box { margin-top: 10px; border-radius: 9px; }
+.nd-cred-row { grid-template-columns: 84px minmax(0,1fr) auto; gap: 10px; padding: 7px 10px; }
+.nd-cred-label { font-size: 10.5px; }
+.nd-cred-val { font-size: 13px; }
+.nd-cred-btn { padding: 4px 9px; font-size: 10.5px; border-radius: 7px; }
+.nd-cred-act { gap: 6px; }
+.nd-cred-chip { margin-left: 6px; padding: 1px 6px; font-size: 10px; }
+.nd-cred-guide { margin-top: 8px; padding-top: 0; border-top: 0; }
+.nd-cred-guide summary { cursor: pointer; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--d-ink-3); font-weight: 700; list-style: none; padding: 2px 0; }
+.nd-cred-guide summary::before { content: '▸ '; }
+.nd-cred-guide[open] summary::before { content: '▾ '; }
+.nd-cred-guide ol { margin-top: 8px; font-size: 12.5px; gap: 4px; }
+@media (max-width: 700px) {
+  .nd-cred { max-width: none; padding: 10px; }
+  .nd-cred-head { flex-wrap: wrap; }
+  .nd-cred-head .nd-cred-main { margin-left: 0; width: 100%; }
+  .nd-cred-row { grid-template-columns: 72px minmax(0,1fr) auto; padding: 7px 8px; }
+  .nd-cred-val { font-size: 12.5px; }
+  .nd-cred-act { justify-self: end; }
+}
+
+/* credenciales como tarjeta aparte, debajo de la tabla */
+.nd-cred-card { margin-top: 16px; padding: 14px 16px; }
+.nd-cred-card .nd-cred { margin: 0; padding: 0; border: 0; background: none; border-radius: 0; max-width: none; }

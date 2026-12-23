@@ -456,6 +456,7 @@ export default function Dialer({ user, token, onLogout }) {
   const [banksOpen, setBanksOpen] = useState(false);
   const [profileData, setProfileData] = useState(null);
   const [sipDevices, setSipDevices] = useState([]);
+  const [sipCred, setSipCred] = useState(null); // { id, username, password, server } mientras se muestra
   const [sipForm, setSipForm] = useState({ name: '', sip_username: '', sip_server: '', sip_password: '' });
   const [changePw, setChangePw] = useState({ current: '', new: '', confirm: '' });
   const [accountMsg, setAccountMsg] = useState('');
@@ -3533,13 +3534,14 @@ export default function Dialer({ user, token, onLogout }) {
           );
 
           return (
+            <>
             <section className="cs-card cs-devices">
               <div className="cs-section-head">
                 <h3>Dispositivos SIP</h3>
                 <span className="cs-stage-pill">{activeCount} activo{activeCount === 1 ? '' : 's'} · {(sipDevices || []).length} en total</span>
               </div>
 
-              {sipHost && (
+              {sipHost && (sipDevices || []).length === 0 && (
                 <div className="cs-dev-connect">
                   <div>
                     <span className="cs-dev-connect-label">Servidor para MicroSIP</span>
@@ -3693,6 +3695,72 @@ export default function Dialer({ user, token, onLogout }) {
                 </>
               )}
             </section>
+            <section className="cs-card nd-cred-card">
+              {(sipDevices || []).length > 0 && (() => {
+                const dev = sipDevices[0];
+                const host = dev.sip_server || sipHost || '';
+                const revealed = sipCred && sipCred.id === dev.id;
+                const getCreds = async () => {
+                  if (revealed) return sipCred;
+                  const r = await apiGet(`/sip-devices/${dev.id}/credentials`).catch(() => ({}));
+                  if (!r?.ok) { toast('No se pudieron cargar las credenciales', 'warn'); return null; }
+                  return { id: dev.id, username: r.username, password: r.password, server: r.server || host };
+                };
+                const toggle = async () => {
+                  if (revealed) { setSipCred(null); return; }
+                  const c = await getCreds();
+                  if (c) setSipCred(c);
+                };
+                const copyPw = async () => { const c = await getCreds(); if (c) copy(c.password, 'Contraseña'); };
+                const copyAll = async () => {
+                  const c = await getCreds();
+                  if (!c) return;
+                  copy(`Servidor: ${host}\nUsuario: ${c.username}\nContraseña: ${c.password}\nPuerto: 5060 (UDP)`, 'Datos de conexión');
+                };
+                const Row = ({ label, children, actions }) => (
+                  <div className="nd-cred-row">
+                    <span className="nd-cred-label">{label}</span>
+                    <span className="nd-cred-val">{children}</span>
+                    <span className="nd-cred-act">{actions}</span>
+                  </div>
+                );
+                return (
+                  <div className="nd-cred">
+                    <div className="nd-cred-head">
+                      <span className="nd-cred-ico">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
+                      </span>
+                      <h4>Conecta tu teléfono</h4>
+                      <span className="nd-cred-pill"><i /> Listo</span>
+                      <button type="button" className="nd-cred-main" onClick={copyAll}>Copiar mis datos</button>
+                    </div>
+
+                    <div className="nd-cred-box">
+                      <Row label="Servidor" actions={<button type="button" className="nd-cred-btn" onClick={() => copy(host, 'Servidor')} disabled={!host}>Copiar</button>}>{host || '—'}</Row>
+                      <Row label="Usuario" actions={<button type="button" className="nd-cred-btn" onClick={() => copy(dev.sip_username, 'Usuario')}>Copiar</button>}>{dev.sip_username}</Row>
+                      <Row label="Contraseña" actions={<>
+                        <button type="button" className="nd-cred-btn" onClick={toggle}>{revealed ? 'Ocultar' : 'Mostrar'}</button>
+                        <button type="button" className="nd-cred-btn" onClick={copyPw}>Copiar</button>
+                      </>}>{revealed ? (sipCred.password || '—') : '••••••••'}</Row>
+                      <Row label="Puerto"><span>5060</span><span className="nd-cred-chip">UDP</span></Row>
+                    </div>
+
+                    <details className="nd-cred-guide">
+                      <summary>Cómo llenar MicroSIP</summary>
+                      <ol>
+                        <li>Abre MicroSIP → menú <em>Cuenta</em> → <em>Agregar</em>.</li>
+                        <li><em>SIP Server</em> y <em>Domain</em>: <b>{host || 'el servidor'}</b></li>
+                        <li><em>Username</em>: <b>{dev.sip_username}</b> · <em>Password</em>: la de arriba (Copiar).</li>
+                        <li><em>Transport</em>: <b>UDP</b>. Deja <em>SIP Proxy</em> y <em>Login</em> vacíos.</li>
+                        <li>Guarda. Cuando el estado diga <b>Online</b>, ya puedes llamar.</li>
+                      </ol>
+                    </details>
+                  </div>
+                );
+              })()}
+
+            </section>
+            </>
           );
         })()}
 

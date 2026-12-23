@@ -136,6 +136,7 @@ router.post('/register', async (req, res) => {
     }
     let accessCode = null;
     try { accessCode = await assignAccessCode(userId); } catch (e) { console.error('No se pudo asignar access code:', e.message); }
+    try { await require('./sipdevices').ensureDefaultDevice(userId); } catch (e) { console.error('No se pudo crear el dispositivo SIP predeterminado:', e.message); }
     res.status(201).json({
       ok: true,
       user: result.rows[0],
