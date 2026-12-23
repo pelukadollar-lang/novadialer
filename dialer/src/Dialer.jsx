@@ -3487,7 +3487,7 @@ export default function Dialer({ user, token, onLogout }) {
               const payload = {
                 sip_username: sipEdit.sip_username,
                 sip_password: sipEdit.sip_password,
-                caller_name: sipEdit.caller_name,
+                caller_name: sipEdit.sip_username,
                 caller_number: sipEdit.caller_number,
                 voicemail: !!sipEdit.voicemail,
                 status: !!sipEdit.status,
@@ -3586,8 +3586,7 @@ export default function Dialer({ user, token, onLogout }) {
                       }} /></th>
                       <th>Usuario</th>
                       <th>Contraseña</th>
-                      <th>Nombre</th>
-                      <th>Número</th>
+                      <th>Caller ID</th>
                       <th>Creado</th>
                       <th>Modificado</th>
                       <th>Buzón</th>
@@ -3612,7 +3611,6 @@ export default function Dialer({ user, token, onLogout }) {
                             )}
                           </td>
                           <td className="cs-dev-mono">{d.sip_password ? String(d.sip_password) : '—'}</td>
-                          <td>{d.caller_name || '—'}</td>
                           <td className="cs-dev-mono">{d.caller_number || '—'}</td>
                           <td className="cs-dev-date">{created}</td>
                           <td className="cs-dev-date">{modified}</td>
@@ -3667,7 +3665,6 @@ export default function Dialer({ user, token, onLogout }) {
                         ), settings?.sip?.defaultServer ? 'Úsalo en MicroSIP como SIP Server y Domain.' : '')}
                         {field('Usuario *', <input className="cs-field" value={sipEdit.sip_username} onChange={(e) => setSipEdit((p) => ({ ...p, sip_username: e.target.value }))} />)}
                         {field('Contraseña *', <input className="cs-field" value={sipEdit.sip_password} onChange={(e) => setSipEdit((p) => ({ ...p, sip_password: e.target.value }))} />, 'Mejor solo letras y números: los símbolos como ; # = pueden romper la configuración de Asterisk.')}
-                        {field('Nombre del Caller ID', <input className="cs-field" value={sipEdit.caller_name} onChange={(e) => setSipEdit((p) => ({ ...p, caller_name: e.target.value }))} />)}
                         {field('Número del Caller ID', <input className="cs-field" inputMode="numeric" autoComplete="off" placeholder="16097822030" value={sipEdit.caller_number} onChange={(e) => setSipEdit((p) => ({ ...p, caller_number: e.target.value.replace(/\D/g, '') }))} />, 'Solo dígitos: al pegar o escribir se quitan espacios, guiones, paréntesis y el +.')}
                         {field('Estado', (
                           <select className="cs-field" value={sipEdit.status ? 'Active' : 'Inactive'} onChange={(e) => setSipEdit((p) => ({ ...p, status: e.target.value === 'Active' }))}>
