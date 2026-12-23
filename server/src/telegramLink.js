@@ -26,7 +26,7 @@ async function createLinkCode(userId) {
  * Consume un código (llamado desde el bot). Devuelve { ok, user_id } o { ok:false, reason }.
  * reason: 'bad_code' | 'expired' | 'chat_taken' | 'user_taken'
  */
-async function consumeLinkCode(code, chatId, telegramUsername) {
+async function consumeLinkCode(code, chatId, telegramUsername, expectedUsername) {
   const hash = sha256(String(code || '').trim());
   const r = await db.pool.query('SELECT user_id, expires_at FROM telegram_link_codes WHERE code_hash = $1', [hash]);
   if (!r.rows.length) return { ok: false, reason: 'bad_code' };
@@ -35,6 +35,13 @@ async function consumeLinkCode(code, chatId, telegramUsername) {
   if (!expMs || expMs < Date.now()) {
     await db.pool.query('DELETE FROM telegram_link_codes WHERE code_hash = $1', [hash]);
     return { ok: false, reason: 'expired' };
+  }
+  // Cuando el bot pidió primero el usuario (flujo guiado), el código debe ser justo de esa cuenta.
+  if (expectedUsername) {
+    const owner = await db.pool.query('SELECT username FROM users WHERE id = $1', [row.user_id]);
+    if (!owner.rows.length || String(owner.rows[0].username).toLowerCase() !== String(expectedUsername).toLowerCase()) {
+      return { ok: false, reason: 'username_mismatch' };
+    }
   }
   const existingChat = await db.pool.query('SELECT user_id FROM telegram_links WHERE telegram_chat_id = $1', [String(chatId)]);
   if (existingChat.rows.length && Number(existingChat.rows[0].user_id) !== Number(row.user_id)) {

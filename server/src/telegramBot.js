@@ -4,9 +4,14 @@
  *
  * Reglas de seguridad de este bot:
  *  - Nunca pide ni acepta contraseñas de la cuenta. La vinculación se hace con un código
- *    de un solo uso de 6 dígitos generado en el panel web (telegramLink.js).
- *  - No permite cambiar la contraseña de la cuenta ni ver la contraseña SIP en texto plano.
- *  - Los mensajes que contienen el código de vinculación se intentan borrar tras usarlos.
+ *    de un solo uso de 6 dígitos generado en el panel web (telegramLink.js), nunca con
+ *    el código de acceso del login (ese sí abre la cuenta completa y no debe viajar por chat).
+ *  - /start guía la vinculación paso a paso: primero pide el usuario (dato no sensible),
+ *    luego pide el código de 6 dígitos ya generado en Settings → Telegram, y comprueba que
+ *    ese código pertenezca justo a ese usuario antes de vincular.
+ *  - No permite cambiar la contraseña de la cuenta ni ver la contraseña SIP en texto plano
+ *    (por eso el menú de botones no tiene "Cambiar clave": eso solo se hace en la web).
+ *  - Los mensajes con el usuario o el código de vinculación se intentan borrar tras usarlos.
  */
 const db = require('./db');
 const telegramLink = require('./telegramLink');
@@ -20,6 +25,37 @@ let offset = 0;
 
 function normalizeCallerNumber(v) { return String(v || '').replace(/\D/g, ''); }
 
+const TELEGRAM_SUPPORT = 'peluka20';
+const WHATSAPP_SUPPORT = '19292314355';
+const PANEL_URL = (process.env.FRONTEND_URL || (process.env.ALLOWED_ORIGIN || '').split(',')[0] || 'https://glizzyzaza.com').trim();
+
+/** Teclado persistente que se queda abajo del chat (no es por mensaje, como en Telegram normal). */
+const MENU_KEYBOARD = {
+  keyboard: [
+    [{ text: '💰 Mi saldo' }, { text: '📊 Actividad' }],
+    [{ text: '👁️ Ver CallerID' }, { text: '✏️ Cambiar CallerID' }],
+    [{ text: '📱 Datos SIP' }, { text: '⚡ Recargar' }],
+    [{ text: '🌐 Panel web' }, { text: '💬 Soporte' }],
+    [{ text: 'ℹ️ Ayuda' }],
+  ],
+  resize_keyboard: true,
+  is_persistent: true,
+};
+// Texto del botón → acción. (No hay "Cambiar clave": la contraseña de la cuenta no se toca desde el bot.)
+const MENU_ACTIONS = {
+  '💰 Mi saldo': 'saldo',
+  '📊 Actividad': 'llamadas',
+  '👁️ Ver CallerID': 'cid_ver',
+  '✏️ Cambiar CallerID': 'cid_set',
+  '📱 Datos SIP': 'sip_info',
+  '⚡ Recargar': 'topup',
+  '🌐 Panel web': 'panel',
+  '💬 Soporte': 'soporte',
+  'ℹ️ Ayuda': 'ayuda',
+};
+const withMenu = (extra) => ({ reply_markup: MENU_KEYBOARD, ...(extra || {}) });
+
+
 async function tg(method, body) {
   const r = await fetch(`${API}/${method}`, {
     method: 'POST',
@@ -31,6 +67,17 @@ async function tg(method, body) {
 }
 const send = (chatId, text, extra) => tg('sendMessage', { chat_id: chatId, text, parse_mode: 'HTML', ...extra });
 const tryDelete = (chatId, messageId) => tg('deleteMessage', { chat_id: chatId, message_id: messageId }).catch(() => {});
+
+// Conversación guiada de vinculación: chatId -> { step: 'username'|'code', username, at }
+const convo = new Map();
+const CONVO_TTL_MS = 15 * 60000;
+function getConvo(chatId) {
+  const c = convo.get(chatId);
+  if (c && Date.now() - c.at > CONVO_TTL_MS) { convo.delete(chatId); return null; }
+  return c || null;
+}
+function setConvo(chatId, step, extra) { convo.set(chatId, { step, at: Date.now(), ...extra }); }
+function clearConvo(chatId) { convo.delete(chatId); }
 
 // Límite simple de intentos por chat, para /vincular y acciones sensibles (recarga, caller id)
 const hits = new Map();
@@ -89,33 +136,97 @@ async function requireLinkedUser(chatId) {
 }
 
 async function handleStart(chatId) {
-  await send(chatId, `¡Hola! Soy el bot de <b>Glizzy Zaza</b>.\n\n${HELP}`);
+  const already = await telegramLink.getUserIdByChat(chatId);
+  if (already) {
+    clearConvo(chatId);
+    const u = await db.pool.query('SELECT username FROM users WHERE id = $1', [already]);
+    await send(chatId, `👋 ¡Hola de nuevo${u.rows[0] ? `, <b>${u.rows[0].username}</b>` : ''}! Ya estás dentro.`, withMenu());
+    return;
+  }
+  setConvo(chatId, 'username');
+  await send(chatId, '👋 <b>Bienvenido a Glizzy Zaza</b>\n\nPara entrar, escribe tu <b>usuario</b> del panel:');
 }
 
-async function handleVincular(chatId, msg, args, username) {
+/** /vincular CODIGO — atajo directo para quien ya conoce el código (sin pedir usuario antes). */
+async function handleVincular(chatId, msg, args) {
   if (limited(`link_${chatId}`, 5, 10 * 60000)) {
     await send(chatId, 'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.');
     return;
   }
   const code = String(args[0] || '').trim();
   if (!/^\d{6}$/.test(code)) {
-    await send(chatId, 'Formato: <code>/vincular 123456</code> (el código de 6 dígitos que generaste en la web).');
+    await send(chatId, 'Formato: <code>/vincular 123456</code> (el código de 6 dígitos que generaste en Settings → Telegram).');
     return;
   }
-  const r = await telegramLink.consumeLinkCode(code, chatId, username);
   if (msg?.message_id) tryDelete(chatId, msg.message_id); // el código ya no debe quedar visible en el chat
+  await finishLinking(chatId, code, null, msg?.from?.username);
+}
+
+/** Resultado común de consumir un código, lo use /vincular directo o el flujo guiado por pasos. */
+async function finishLinking(chatId, code, expectedUsername, tgUsername) {
+  const r = await telegramLink.consumeLinkCode(code, chatId, tgUsername, expectedUsername);
   if (r.ok) {
+    clearConvo(chatId);
     const u = await db.pool.query('SELECT username FROM users WHERE id = $1', [r.user_id]);
-    await send(chatId, `✅ Cuenta vinculada${u.rows[0] ? `: <b>${u.rows[0].username}</b>` : ''}.\n\n${HELP}`);
-  } else if (r.reason === 'expired') {
-    await send(chatId, '❌ Ese código ya expiró. Genera uno nuevo en la web (Settings → Vincular Telegram).');
+    await send(chatId, `✅ ¡Listo${u.rows[0] ? `, <b>${u.rows[0].username}</b>` : ''}! Ya estás dentro.`, withMenu());
+    return;
+  }
+  if (r.reason === 'expired') {
+    await send(chatId, '❌ Ese código ya expiró. Genera uno nuevo en la web (Settings → Telegram) y pégalo aquí.');
   } else if (r.reason === 'chat_taken') {
+    clearConvo(chatId);
     await send(chatId, '❌ Este Telegram ya está vinculado a otra cuenta. Usa /desvincular primero.');
   } else if (r.reason === 'user_taken') {
+    clearConvo(chatId);
     await send(chatId, '❌ Esa cuenta ya está vinculada a otro Telegram. Desvincúlala desde la web o con /desvincular en ese chat.');
+  } else if (r.reason === 'username_mismatch') {
+    await send(chatId, '❌ Ese código no es de la cuenta que me diste. Revisa que generaste el código estando dentro de esa cuenta, o escribe /start para empezar de nuevo.');
   } else {
     await send(chatId, '❌ Código inválido. Revisa que lo copiaste bien, o genera uno nuevo en la web.');
   }
+}
+
+/** Paso 1 del flujo guiado: el chat espera el usuario (texto libre, sin "/"). */
+async function handleConvoUsername(chatId, text, msg) {
+  if (limited(`link_${chatId}`, 8, 10 * 60000)) {
+    clearConvo(chatId);
+    await send(chatId, 'Demasiados intentos. Escribe /start de nuevo en unos minutos.');
+    return;
+  }
+  const username = text.trim().slice(0, 64);
+  if (!username || /\s/.test(username)) {
+    await send(chatId, 'Ese usuario no parece válido. Escríbelo otra vez (sin espacios).');
+    return;
+  }
+  const u = await db.pool.query('SELECT id, status FROM users WHERE LOWER(username) = LOWER($1)', [username]);
+  if (!u.rows.length) {
+    await send(chatId, 'No encontré ninguna cuenta con ese usuario. Revísalo e inténtalo de nuevo, o escribe /start para salir.');
+    return;
+  }
+  if (String(u.rows[0].status || '').toLowerCase() === 'suspended') {
+    clearConvo(chatId);
+    await send(chatId, 'Esa cuenta está suspendida. Contacta al administrador.');
+    return;
+  }
+  setConvo(chatId, 'code', { username });
+  await send(chatId, `Ahora tu <b>código de 6 dígitos</b> — genéralo en la web, dentro de esa cuenta, en <b>Settings → Telegram</b> (lo borro del chat en cuanto lo uses):`);
+}
+
+/** Paso 2 del flujo guiado: el chat espera el código de 6 dígitos ya atado a ese usuario. */
+async function handleConvoCode(chatId, text, msg) {
+  if (limited(`link_${chatId}`, 8, 10 * 60000)) {
+    clearConvo(chatId);
+    await send(chatId, 'Demasiados intentos. Escribe /start de nuevo en unos minutos.');
+    return;
+  }
+  const code = text.trim();
+  if (msg?.message_id) tryDelete(chatId, msg.message_id); // el código no debe quedar visible en el chat
+  if (!/^\d{6}$/.test(code)) {
+    await send(chatId, 'Ese no es un código válido. Debe tener 6 dígitos, generado en Settings → Telegram.');
+    return;
+  }
+  const c = getConvo(chatId);
+  await finishLinking(chatId, code, c?.username, msg?.from?.username);
 }
 
 async function handleDesvincular(chatId) {
@@ -177,6 +288,55 @@ async function handleRecargar(chatId, args) {
   await send(chatId, `💳 Link de pago por $${amount.toFixed(2)} USD:\n${r.payment_url}\n\nVálido por 2 horas. El saldo se acredita solo al confirmarse el pago.`);
 }
 
+async function handleCallerIdView(chatId) {
+  const u = await requireLinkedUser(chatId);
+  if (!u) return;
+  const dev = await db.pool.query('SELECT caller_number FROM sip_devices WHERE user_id = $1 ORDER BY id ASC LIMIT 1', [u.id]);
+  const num = dev.rows[0]?.caller_number;
+  await send(chatId, num ? `👁️ Tu Caller ID actual: <b>${num}</b>` : 'Todavía no tienes un Caller ID configurado. Usa "✏️ Cambiar CallerID" para ponerlo.', withMenu());
+}
+
+async function handleSipInfo(chatId) {
+  const u = await requireLinkedUser(chatId);
+  if (!u) return;
+  const dev = await db.pool.query('SELECT sip_username, sip_server FROM sip_devices WHERE user_id = $1 ORDER BY id ASC LIMIT 1', [u.id]);
+  if (!dev.rows.length) { await send(chatId, 'Todavía no tienes un dispositivo SIP creado. Entra primero a la web.', withMenu()); return; }
+  const d = dev.rows[0];
+  await send(chatId, `📱 <b>Datos SIP</b>\nServidor: <code>${d.sip_server || '—'}</code>\nUsuario: <code>${d.sip_username || '—'}</code>\nPuerto: <code>5060</code>\n\nLa contraseña SIP no se muestra aquí: cópiala desde la web (Settings → SIP Devices).`, withMenu());
+}
+
+async function handlePanel(chatId) {
+  await send(chatId, `🌐 Panel web: ${PANEL_URL}`, withMenu());
+}
+
+async function handleSoporte(chatId) {
+  await send(chatId, `💬 <b>Soporte</b>\nTelegram: @${TELEGRAM_SUPPORT}\nWhatsApp: https://wa.me/${WHATSAPP_SUPPORT}`, withMenu());
+}
+
+/** Botón "✏️ Cambiar CallerID": pide el número y lo aplica en el siguiente mensaje. */
+async function startCallerIdChange(chatId) {
+  const u = await requireLinkedUser(chatId);
+  if (!u) return;
+  setConvo(chatId, 'cid_set');
+  await send(chatId, 'Envíame el nuevo número de Caller ID (solo dígitos, ej. 16097822030):');
+}
+async function handleConvoCallerId(chatId, text) {
+  clearConvo(chatId);
+  await handleCallerId(chatId, [text]);
+}
+
+/** Botón "⚡ Recargar": pide el monto y genera el link en el siguiente mensaje. */
+async function startRecargar(chatId) {
+  const u = await requireLinkedUser(chatId);
+  if (!u) return;
+  setConvo(chatId, 'topup');
+  await send(chatId, '¿Cuántos USD quieres recargar? Envía el monto (ej. 20):');
+}
+async function handleConvoRecargar(chatId, text) {
+  clearConvo(chatId);
+  await handleRecargar(chatId, [text]);
+}
+
 async function handleUpdate(update) {
   const msg = update.message;
   if (!msg || !msg.text) return;
@@ -188,13 +348,34 @@ async function handleUpdate(update) {
   try {
     if (cmd === '/start') return await handleStart(chatId);
     if (cmd === '/ayuda' || cmd === '/help') return await send(chatId, HELP);
-    if (cmd === '/vincular') return await handleVincular(chatId, msg, args, username);
-    if (cmd === '/desvincular') return await handleDesvincular(chatId);
+    if (cmd === '/vincular') return await handleVincular(chatId, msg, args);
+    if (cmd === '/desvincular') { clearConvo(chatId); return await handleDesvincular(chatId); }
     if (cmd === '/saldo') return await handleSaldo(chatId);
     if (cmd === '/llamadas') return await handleLlamadas(chatId);
     if (cmd === '/callerid') return await handleCallerId(chatId, args);
     if (cmd === '/recargar') return await handleRecargar(chatId, args);
-    await send(chatId, `No entendí ese comando.\n\n${HELP}`);
+
+    // Texto libre (sin "/"): primero el flujo guiado (vincular, cambiar caller id, recargar) si está activo.
+    if (!text.startsWith('/')) {
+      const c = getConvo(chatId);
+      if (c?.step === 'username') return await handleConvoUsername(chatId, text, msg);
+      if (c?.step === 'code') return await handleConvoCode(chatId, text, msg);
+      if (c?.step === 'cid_set') return await handleConvoCallerId(chatId, text);
+      if (c?.step === 'topup') return await handleConvoRecargar(chatId, text);
+
+      // Botones del menú persistente
+      const action = MENU_ACTIONS[text];
+      if (action === 'saldo') return await handleSaldo(chatId);
+      if (action === 'llamadas') return await handleLlamadas(chatId);
+      if (action === 'cid_ver') return await handleCallerIdView(chatId);
+      if (action === 'cid_set') return await startCallerIdChange(chatId);
+      if (action === 'sip_info') return await handleSipInfo(chatId);
+      if (action === 'topup') return await startRecargar(chatId);
+      if (action === 'panel') return await handlePanel(chatId);
+      if (action === 'soporte') return await handleSoporte(chatId);
+      if (action === 'ayuda') return await send(chatId, HELP, withMenu());
+    }
+    await send(chatId, `No entendí ese mensaje. Usa los botones de abajo, o escribe /ayuda.`, withMenu());
   } catch (err) {
     console.error('[telegramBot] handleUpdate:', err.message);
     await send(chatId, 'Ocurrió un error. Intenta de nuevo en un momento.').catch(() => {});
