@@ -4,6 +4,7 @@ import Dialer from './Dialer';
 import ResetPassword from './ResetPassword';
 import CanvasBillsBackground from './CanvasBillsBackground';
 import { API } from './api';
+import MusicPlayer from './MusicPlayer';
 
 const DIALER_TITLE = 'NovaDialer';
 
@@ -120,7 +121,7 @@ export default function App() {
 
   if (loading) return <div style={{ position: 'fixed', inset: 0, background: '#04070b' }} aria-busy="true" />;
   if (!token && showResetPage) return <ResetPassword token={searchToken} onDone={onResetDone} />;
-  if (!token) return <Login onLogin={onLogin} />;
+  if (!token) return (<><Login onLogin={onLogin} /><MusicPlayer /></>);
   if (!user && serverError) {
     return (
       <div className="cs-login">
@@ -176,5 +177,5 @@ export default function App() {
     );
   }
 
-  return <Dialer user={user} token={token} onLogout={onLogout} />;
+  return (<><Dialer user={user} token={token} onLogout={onLogout} /><MusicPlayer inApp /></>);
 }

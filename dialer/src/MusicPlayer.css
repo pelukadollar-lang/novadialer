@@ -1,0 +1,9 @@
+.nd-music { position: fixed; left: 18px; bottom: 18px; z-index: 85; display: flex; align-items: center; gap: 0; height: 40px; padding: 0 4px; border-radius: 999px; background: rgba(6,10,15,0.62); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.16); box-shadow: 0 8px 24px rgba(0,0,0,0.45); color: #fff; transition: border-color .2s ease; }
+.nd-music.is-app { left: 150px; bottom: 14px; }
+.nd-music:hover, .nd-music:focus-within { border-color: rgba(255,255,255,0.4); }
+.nd-music-btn { width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: inherit; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.nd-music-btn:hover { background: rgba(255,255,255,0.14); }
+.nd-music:not(.is-off) .nd-music-btn { color: #ff3b3b; }
+.nd-music-vol { width: 0; opacity: 0; margin: 0; padding: 0; transition: width .25s ease, opacity .2s ease, margin .25s ease; accent-color: #ff2a2a; cursor: pointer; }
+.nd-music:hover .nd-music-vol, .nd-music:focus-within .nd-music-vol { width: 90px; opacity: 1; margin: 0 8px 0 4px; }
+@media (max-width: 560px) { .nd-music.is-app { left: 12px; bottom: 74px; } }

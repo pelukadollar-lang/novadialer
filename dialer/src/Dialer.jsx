@@ -80,6 +80,8 @@ export default function Dialer({ user, token, onLogout }) {
   const [callsPagination, setCallsPagination] = useState({ total: 0, limit: 50, page: 1 });
   const [ratesPagination, setRatesPagination] = useState({ total: 0, limit: 100, page: 1 });
   const [balance, setBalance] = useState(0);
+  const [balanceOk, setBalanceOk] = useState(false); // el saldo se leyó bien del servidor
+  const [lowBalDismissedAt, setLowBalDismissedAt] = useState(null); // saldo con el que se cerró el aviso
   const [paymentProgress, setPaymentProgress] = useState(0);
   const [lastLoyaltyBonusAt, setLastLoyaltyBonusAt] = useState(null);
   const [payments, setPayments] = useState([]);
@@ -667,6 +669,7 @@ export default function Dialer({ user, token, onLogout }) {
     const p = await apiGet('/billing/payments').catch(() => ({ ok: false }));
     if (b.ok) {
       setBalance(Number(b.balance_usd || 0));
+      setBalanceOk(true);
       setPaymentProgress(Number(b.payment_progress ?? 0));
       setLastLoyaltyBonusAt(b.last_loyalty_bonus_at || null);
       setBillingRates({
@@ -1559,11 +1562,26 @@ export default function Dialer({ user, token, onLogout }) {
     });
   };
 
-  const LOW_BALANCE_USD = 5;
+  // Avisa al reproductor de música: se pausa mientras haya una llamada activa
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent('nd-call', { detail: { active: liveSessions.length > 0 } }));
+  }, [liveSessions.length]);
+
+  const LOW_BALANCE_USD = 20; // aviso de saldo bajo
   const lowBalance = billingLoaded && Number(balance || 0) < LOW_BALANCE_USD;
   const onLiveChange = (s) => setLiveSessions((prev) => (
     prev.map((x) => x.id).join() === s.map((x) => x.id).join() ? prev : s
   ));
+
+  // Refresca el saldo cada 30 s (también durante llamadas) para que el aviso de saldo bajo sea oportuno
+  useEffect(() => {
+    if (!user || user.isAdmin) return undefined;
+    const iv = setInterval(() => { if (document.visibilityState === 'visible') loadBilling(); }, 30000);
+    return () => clearInterval(iv);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.username]);
+
+  const showLowBalance = !!user && !user.isAdmin && billingLoaded && balanceOk && balance <= LOW_BALANCE_USD && lowBalDismissedAt !== balance;
 
   const kpiBalance = useMemo(() => Number(balance || 0).toFixed(2), [balance]);
   const kpiPaymentLoyalty = useMemo(() => {
@@ -1758,6 +1776,17 @@ export default function Dialer({ user, token, onLogout }) {
       </aside>
 
       <main className="cs-main">
+      {showLowBalance && (
+        <div className="nd-lowbal" role="alert" aria-live="assertive">
+          <div className="nd-lowbal-icon" aria-hidden>!</div>
+          <div className="nd-lowbal-text">
+            <strong>{balance <= 0 ? 'Sin saldo' : 'Saldo bajo'} · ${Number(balance).toFixed(2)}</strong>
+            <span>Evita interrupciones en tu llamada y recarga ahora.</span>
+          </div>
+          <button type="button" className="nd-lowbal-cta" onClick={() => { setActive('billing'); loadBilling(); }}>Recargar ahora</button>
+          <button type="button" className="nd-lowbal-x" aria-label="Cerrar aviso" onClick={() => setLowBalDismissedAt(balance)}>×</button>
+        </div>
+      )}
         <div className="cs-topbar">
           <div style={{ flex: 1, minWidth: 0 }} />
           <div className="cs-user" style={{ display: 'flex', alignItems: 'center', gap: 12, position: 'relative', flexShrink: 0 }}>
