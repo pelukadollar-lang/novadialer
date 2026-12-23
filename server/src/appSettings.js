@@ -71,12 +71,12 @@ async function setGlobalOutboundTrunk(value) {
  */
 async function getTrunkConfig() {
   return {
-    host:     await getSetting(KEY_TRUNK_HOST,     'voip.mysticsolutions.xyz'),
+    host:     await getSetting(KEY_TRUNK_HOST,     ''),
     port:     await getSetting(KEY_TRUNK_PORT,     '5060'),
-    username: await getSetting(KEY_TRUNK_USERNAME, 'richard22'),
+    username: await getSetting(KEY_TRUNK_USERNAME, ''),
     password: await getSetting(KEY_TRUNK_PASSWORD, ''),
-    fromuser: await getSetting(KEY_TRUNK_FROMUSER, 'richard22'),
-    name:     await getSetting(KEY_TRUNK_NAME,     'Mystic Solutions'),
+    fromuser: await getSetting(KEY_TRUNK_FROMUSER, ''),
+    name:     await getSetting(KEY_TRUNK_NAME,     ''),
     register: await getSetting(KEY_TRUNK_REGISTER, 'true'),
   };
 }

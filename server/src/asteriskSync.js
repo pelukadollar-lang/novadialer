@@ -122,6 +122,9 @@ async function syncTrunkToAsterisk(trunkConfig) {
   }
   try {
     const config = trunkConfig || await getTrunkConfig();
+    if (!config.host || !config.username) {
+      return { ok: false, skipped: true, reason: 'Todavía no hay proveedor SIP configurado (host y usuario).' };
+    }
     console.log('[NovaDialer] Sincronizando trunk al VPS:', config.host, config.username);
     const res = await fetch(trunkUrl, {
       method: 'POST',

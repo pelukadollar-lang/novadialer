@@ -656,7 +656,7 @@ router.post('/trunk/test', async (req, res) => {
     const result = await syncTrunkToAsterisk(testConfig);
     res.json({
       ok: result.ok,
-      message: result.ok ? 'VPS alcanzable y trunk actualizado correctamente.' : `Error: ${result.detail || 'VPS no responde'}`,
+      message: result.ok ? 'VPS alcanzable y trunk actualizado correctamente.' : `Error: ${result.detail || result.reason || 'VPS no responde'}`,
     });
   } catch (err) {
     res.status(500).json({ ok: false, error: safeError(err) });
