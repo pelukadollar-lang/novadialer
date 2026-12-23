@@ -309,6 +309,26 @@ export default function LockLogin({ onLogin, onClassic }) {
   };
 
   /* ── valores derivados (igual que el diseño aprobado) ── */
+  /* Video de fondo de la verificación: gira en bucle mientras se espera al servidor y, al aprobar, salta al clímax */
+  const vidRef = useRef(null);
+  const onVidTime = () => {
+    const v = vidRef.current;
+    if (v && phase === 'verify' && v.currentTime >= 4.4) { try { v.currentTime = 1.0; } catch { /* */ } }
+  };
+  useEffect(() => {
+    const v = vidRef.current;
+    if (!v) return;
+    if (phase === 'unlock') {
+      if (Math.abs(v.currentTime - 4.1) > 0.6) { try { v.currentTime = 4.0; } catch { /* */ } }
+      v.play().catch(() => {});
+    }
+  }, [phase]);
+  /* Precarga el video para que arranque al instante */
+  useEffect(() => {
+    const t = setTimeout(() => { try { const pv = document.createElement('video'); pv.preload = 'auto'; pv.muted = true; pv.src = '/lock-hyperspace.mp4'; pv.load(); } catch { /* */ } }, 1200);
+    return () => clearTimeout(t);
+  }, []);
+
   const verifying = phase === 'verify';
   const unlocked = phase === 'unlock';
   const spd = unlocked ? 0.45 : Math.max(0.6, 1.9 - stage * 0.28);
@@ -420,60 +440,21 @@ export default function LockLogin({ onLogin, onClassic }) {
       {(verifying || unlocked) && (
         <div className="lk-overlay" aria-live="polite" aria-label="Verificando acceso">
           <div className="lk-stagewrap">
-            <div className="lk-stage" style={{ '--k': scale }}>
-              <div style={{ position: 'absolute', inset: 0, transformOrigin: '942px 428px', animation: unlocked ? 'lk-dive 2.3s cubic-bezier(0.6,0,0.9,0.5) forwards' : 'lk-camin 4.3s cubic-bezier(0.3,0,0.6,1) forwards', ...flowVars }}>
-                <SceneImg />
-                <div style={{ position: 'absolute', inset: 0, WebkitMaskImage: 'linear-gradient(90deg,#000 0%,#000 52%,transparent 64%)', maskImage: 'linear-gradient(90deg,#000 0%,#000 52%,transparent 64%)' }}>
-                  <div className="lk-flowL" style={{ position: 'absolute', inset: 0 }}><SceneImg filter="brightness(2.3) saturate(1.5) contrast(1.1)" /></div>
-                </div>
-                <div style={{ position: 'absolute', inset: 0, WebkitMaskImage: 'linear-gradient(90deg,transparent 0%,transparent 70%,#000 80%)', maskImage: 'linear-gradient(90deg,transparent 0%,transparent 70%,#000 80%)' }}>
-                  <div className="lk-flowR" style={{ position: 'absolute', inset: 0 }}><SceneImg filter="brightness(2.3) saturate(1.5) contrast(1.1)" /></div>
-                </div>
-                <Packets />
-                <div style={{ position: 'absolute', inset: 0, mixBlendMode: 'screen', WebkitMaskImage: lockMask, maskImage: lockMask, transition: 'opacity 0.6s ease', opacity: unlocked ? 0.9 : Math.min(0.85, 0.15 + stage * 0.15) }}>
-                  <SceneImg filter="brightness(1.5) saturate(1.3)" />
-                </div>
-                <div style={{ position: 'absolute', inset: 0, WebkitMaskImage: lockMask, maskImage: lockMask, display: verifying ? 'block' : 'none' }}>
-                  <div className="lk-scanimg" style={{ position: 'absolute', inset: 0 }}><SceneImg filter="brightness(2.8) saturate(1.2)" /></div>
-                </div>
-                <div style={{ position: 'absolute', left: 770, top: 345, width: 260, height: 260, overflow: 'hidden', transform: 'rotate(-14deg) skewX(-10deg)', fontFamily: 'ui-monospace,Menlo,monospace', fontSize: 12, lineHeight: '13px', color: '#d8fbff', mixBlendMode: 'screen', textShadow: '0 0 6px #67e8f9', WebkitMaskImage: 'radial-gradient(circle at 50% 50%,#000 30%,transparent 70%)', maskImage: 'radial-gradient(circle at 50% 50%,#000 30%,transparent 70%)', opacity: verifying ? 0.55 : (unlocked ? 0.25 : 0), transition: 'opacity 0.5s' }}>
-                  <BinaryColumns />
-                </div>
-                <div className="lk-keypulse" style={{ position: 'absolute', left: 942, top: 428, width: 120, height: 120, margin: '-60px 0 0 -60px', borderRadius: '50%', background: 'radial-gradient(circle,rgba(255,255,255,0.95) 0%,rgba(103,232,249,0.6) 25%,rgba(34,211,238,0) 70%)', mixBlendMode: 'screen', opacity: unlocked ? 1 : 0.4 + stage * 0.12 }} />
-                <div style={{ position: 'absolute', inset: 0, WebkitMaskImage: lockMask, maskImage: lockMask, transition: 'opacity 0.35s ease', opacity: unlocked ? 1 : 0 }}>
-                  <SceneImg filter="hue-rotate(-68deg) saturate(1.9) brightness(1.45)" />
-                </div>
-                <div style={{ position: 'absolute', inset: 0, mixBlendMode: 'screen', background: 'radial-gradient(circle at 942px 428px, rgba(220,255,230,1) 0%, rgba(74,222,128,0.6) 18%, rgba(0,0,0,0) 50%)', opacity: 0, animation: unlocked ? 'lk-flashG 0.9s ease-out forwards' : 'none' }} />
-              </div>
-            </div>
+            <video
+              ref={vidRef}
+              className="lk-vid"
+              src="/lock-hyperspace.mp4"
+              muted
+              playsInline
+              autoPlay
+              preload="auto"
+              disablePictureInPicture
+              onTimeUpdate={onVidTime}
+              aria-hidden
+            />
           </div>
 
-          <div className="lk-statusbox">
-            <div style={{ fontFamily: "'Bricolage Grotesque',system-ui,sans-serif", fontSize: 22, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', animation: verifying ? 'lk-glitch 0.7s steps(1) infinite' : 'none', color: unlocked ? '#4ade80' : (stage === 3 ? '#fca5a5' : '#e0fbff'), textShadow: `0 0 14px ${unlocked ? 'rgba(74,222,128,0.7)' : 'rgba(34,211,238,0.6)'}` }}>{statusText}</div>
-            <div style={{ width: 'min(420px,80vw)', height: 5, borderRadius: 3, background: 'rgba(255,255,255,0.12)', overflow: 'hidden' }}>
-              <div style={{ height: '100%', borderRadius: 3, width: `${Math.max(3, p)}%`, transition: 'width 0.12s linear, background 0.4s ease', background: unlocked ? '#4ade80' : 'linear-gradient(90deg,#22d3ee,#a78bfa)' }} />
-            </div>
-            <div style={{ fontFamily: 'ui-monospace,Menlo,monospace', fontSize: 11, letterSpacing: '0.14em', color: 'rgba(165,243,252,0.7)' }}>TLS 1.3 · AES-256-GCM · SHA-256</div>
-          </div>
-
-          <div className="lk-logbox">
-            <div style={{ position: 'absolute', top: 8, left: 14, fontSize: 10, letterSpacing: '0.2em', color: 'rgba(103,232,249,0.7)' }}>NOVA//SECURE-AUTH v4.2 — LIVE LOG</div>
-            {log.map((l, i) => (
-              <div key={i} style={{ color: LOG_COLOR[l[1]], whiteSpace: 'nowrap', textShadow: `0 0 6px ${LOG_COLOR[l[1]]}55` }}>{l[0]}</div>
-            ))}
-          </div>
-
-          <div className="lk-pctbox lk-flicker">
-            <div style={{ fontSize: 11, letterSpacing: '0.25em', color: 'rgba(103,232,249,0.75)' }}>DESCIFRANDO</div>
-            <div className="lk-pct" style={{ fontSize: 64, fontWeight: 700, lineHeight: 1, color: unlocked ? '#4ade80' : '#e0fbff', textShadow: `0 0 22px ${unlocked ? 'rgba(74,222,128,0.8)' : 'rgba(34,211,238,0.8)'}` }}>{String(p).padStart(3, '0')}%</div>
-            <div style={{ fontSize: 11, color: 'rgba(165,243,252,0.6)', wordBreak: 'break-all', marginTop: 4 }}>{hash}</div>
-            <div style={{ marginTop: 10, fontSize: 11, letterSpacing: '0.16em', color: '#fca5a5' }}>{threat}</div>
-          </div>
-
-          <div className="lk-redpulse" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', boxShadow: 'inset 0 0 180px 40px rgba(239,68,68,0.5)', display: verifying && stage === 3 ? 'block' : 'none' }} />
-          <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: 'repeating-linear-gradient(180deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 2px, rgba(0,0,0,0.12) 3px)' }} />
-          <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: 'radial-gradient(ellipse 80% 75% at 55% 50%, transparent 50%, rgba(0,0,0,0.75) 100%)' }} />
-          <div style={{ position: 'absolute', inset: 0, background: '#eafff2', pointerEvents: 'none', opacity: 0, animation: unlocked ? 'lk-white 2.3s ease-in forwards' : 'none' }} />
+          <span className="lk-sr" role="status">{unlocked ? 'Acceso concedido' : 'Verificando acceso…'}</span>
         </div>
       )}
     </div>
