@@ -31,7 +31,7 @@ async function syncToAsterisk() {
   try {
     const r = await db.pool.query(
       `SELECT sd.sip_username, sd.caller_name, sd.caller_number, sd.sip_password,
-              u.id AS user_id,
+              u.id AS user_id, u.sip_allowed_ip,
               u.reseller_trunk_host AS own_trunk_host, u.reseller_trunk_port AS own_trunk_port,
               u.reseller_trunk_username AS own_trunk_username, u.reseller_trunk_password AS own_trunk_password,
               u.reseller_trunk_fromuser AS own_trunk_fromuser, u.reseller_trunk_name AS own_trunk_name,
@@ -83,6 +83,7 @@ async function syncToAsterisk() {
         caller_name:  d.caller_name  || '',
         caller_number: d.caller_number || '',
         sip_password: d.sip_password || '',
+        allowed_ip: d.sip_allowed_ip || '',
         outbound_trunk,
       };
     });

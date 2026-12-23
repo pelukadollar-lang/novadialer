@@ -86,6 +86,15 @@ function buildSipNovadialerConf(devices) {
     lines.push('dtmfmode=rfc2833');
     lines.push(`callerid="${name}" <${num}>`);
     lines.push(`accountcode=${ext}`);
+    // Bloqueo por IP (lo activa el admin por cuenta): solo esa IP/red puede registrar y llamar.
+    const allowed = (d.allowed_ip || '').toString().trim();
+    if (/^(\d{1,3}\.){3}\d{1,3}(\/\d{1,2})?$/.test(allowed)) {
+      lines.push('deny=0.0.0.0/0.0.0.0');
+      lines.push(`permit=${allowed}`);
+    }
+    // Límite opcional de llamadas simultáneas por cuenta (variable de entorno SIP_CALL_LIMIT, 0 = sin límite)
+    const callLimit = parseInt(process.env.SIP_CALL_LIMIT || '0', 10);
+    if (callLimit > 0) lines.push(`call-limit=${callLimit}`);
     lines.push('');
   }
   return lines.join('\n');

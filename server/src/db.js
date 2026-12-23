@@ -213,6 +213,11 @@ async function initSqlite() {
   try { sqliteDb.exec(`ALTER TABLE users ADD COLUMN reseller_trunk_password TEXT`); } catch {}
   try { sqliteDb.exec(`ALTER TABLE users ADD COLUMN reseller_trunk_fromuser TEXT`); } catch {}
   try { sqliteDb.exec(`ALTER TABLE users ADD COLUMN reseller_trunk_name TEXT`); } catch {}
+  // Sesión única + bloqueo SIP por IP + historial de logins
+  try { sqliteDb.exec(`ALTER TABLE users ADD COLUMN active_session TEXT`); } catch {}
+  try { sqliteDb.exec(`ALTER TABLE users ADD COLUMN sip_allowed_ip TEXT`); } catch {}
+  try { sqliteDb.exec(`CREATE TABLE IF NOT EXISTS login_events (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, username TEXT, ip TEXT, user_agent TEXT, created_at TEXT DEFAULT (datetime('now')))`); } catch {}
+  try { sqliteDb.exec(`CREATE INDEX IF NOT EXISTS idx_login_events_user ON login_events (user_id, id)`); } catch {}
   // (SQLite no soporta ADD COLUMN IF NOT EXISTS)
   try { sqliteDb.exec(`ALTER TABLE sip_devices ADD COLUMN caller_name TEXT`); } catch {}
   try { sqliteDb.exec(`ALTER TABLE sip_devices ADD COLUMN caller_number TEXT`); } catch {}
@@ -565,6 +570,11 @@ async function initPg() {
   await p.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS access_code_lookup TEXT;`);
   await p.query(`CREATE UNIQUE INDEX IF NOT EXISTS idx_users_access_code_lookup ON users (access_code_lookup);`).catch(() => {});
   await p.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS skip_auto_suspend_no_payment SMALLINT DEFAULT 0;`);
+  // Sesión única + bloqueo SIP por IP + historial de logins
+  await p.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS active_session VARCHAR(64);`);
+  await p.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS sip_allowed_ip VARCHAR(64);`);
+  await p.query(`CREATE TABLE IF NOT EXISTS login_events (id SERIAL PRIMARY KEY, user_id INTEGER, username VARCHAR(64), ip VARCHAR(64), user_agent VARCHAR(255), created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);`);
+  await p.query(`CREATE INDEX IF NOT EXISTS idx_login_events_user ON login_events (user_id, id);`).catch(() => {});
   // Ampliar username de VARCHAR(50) a VARCHAR(64) para usuarios con nombre largo (migración idempotente)
   await p.query(`ALTER TABLE users ALTER COLUMN username TYPE VARCHAR(64);`).catch(() => {});
   await p.query(`ALTER TABLE sip_devices ADD COLUMN IF NOT EXISTS caller_name VARCHAR(120);`);

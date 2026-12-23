@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import LockLogin from './LockLogin';
 import LoginClassic from './LoginClassic';
 import './LockLogin.css';
@@ -56,8 +56,25 @@ function ContactBar() {
   );
 }
 
+/* Aviso de sesión cerrada (otro dispositivo entró con la cuenta) o cuenta suspendida */
+function readNotice() {
+  try {
+    const raw = sessionStorage.getItem('novadialer_notice');
+    if (!raw) return null;
+    sessionStorage.removeItem('novadialer_notice');
+    const o = JSON.parse(raw);
+    return o && o.message ? { type: o.type, message: String(o.message) } : null;
+  } catch { return null; }
+}
+
 export default function Login({ onLogin }) {
   const [view, setView] = useState('lock');
+  const [notice, setNotice] = useState(readNotice);
+  useEffect(() => {
+    if (!notice) return undefined;
+    const id = setTimeout(() => setNotice(null), 14000);
+    return () => clearTimeout(id);
+  }, [notice]);
   const [newCode, setNewCode] = useState(null);
   const pending = useRef(null);
 
@@ -78,6 +95,12 @@ export default function Login({ onLogin }) {
         )
         : <LockLogin onLogin={finish} onClassic={() => go('classic')} />}
       <ContactBar />
+      {notice && (
+        <div className={`nd-notice${notice.type === 'session' ? ' is-session' : ''}`} role="alert">
+          <span>{notice.message}</span>
+          <button type="button" aria-label="Cerrar aviso" onClick={() => setNotice(null)}>×</button>
+        </div>
+      )}
       {newCode && (
         <NewCodeModal code={newCode} onDone={() => { const [t, u] = pending.current || []; setNewCode(null); if (t) onLogin(t, u); }} />
       )}

@@ -25,7 +25,15 @@ export default function App() {
     const originalFetch = window.fetch;
     window.fetch = function (...args) {
       return originalFetch.apply(this, args).then(async (res) => {
-        if (res.status === 401 && onLogoutRef.current) onLogoutRef.current();
+        if (res.status === 401) {
+          try {
+            const data = await res.clone().json();
+            if (data && data.code === 'SESSION_REPLACED') {
+              sessionStorage.setItem('novadialer_notice', JSON.stringify({ type: 'session', message: data.message || 'Tu sesión se cerró porque la cuenta entró desde otro dispositivo.' }));
+            }
+          } catch { /* sin JSON */ }
+          if (onLogoutRef.current) onLogoutRef.current();
+        }
         if (res.status === 403) {
           try {
             const data = await res.clone().json();
@@ -61,6 +69,9 @@ export default function App() {
       .catch(() => ({ ok: false, status: 0, user: null, data: null }))
       .then((me) => {
         if (me.status === 401) {
+          if (me.data && me.data.code === 'SESSION_REPLACED') {
+            try { sessionStorage.setItem('novadialer_notice', JSON.stringify({ type: 'session', message: me.data.message || 'Tu sesión se cerró porque la cuenta entró desde otro dispositivo.' })); } catch {}
+          }
           localStorage.removeItem('novadialer_token');
           setUser(null);
           setServerError(false);

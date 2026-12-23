@@ -11,6 +11,7 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 const { sendPasswordResetEmail } = require('../email');
+const { startSession } = require('../sessions');
 
 const RESET_TOKEN_EXPIRY_MS = 60 * 60 * 1000; // 1 hora
 
@@ -231,8 +232,9 @@ router.post('/login', async (req, res) => {
     }
     // Login exitoso: limpiar contador de intentos fallidos
     resetLoginAttempts(username);
+    const sid = await startSession(req, user);
     const token = jwt.sign(
-      { userId: user.id, username: user.username },
+      { userId: user.id, username: user.username, ...(sid ? { sid } : {}) },
       JWT_SECRET,
       { expiresIn: JWT_EXPIRES_IN || '7d' }
     );
@@ -315,7 +317,8 @@ router.post('/login-code', codeLoginLimiter, async (req, res) => {
     }
     resetCodeFails(ip);
     _acctFails.delete(key);
-    const token = jwt.sign({ userId: user.id, username: user.username }, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN || '7d' });
+    const sid = await startSession(req, user);
+    const token = jwt.sign({ userId: user.id, username: user.username, ...(sid ? { sid } : {}) }, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN || '7d' });
     res.json({
       ok: true,
       token,

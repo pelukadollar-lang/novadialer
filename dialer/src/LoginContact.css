@@ -24,3 +24,9 @@
 @media (max-width: 520px) and (max-height: 700px) { .nd-contact-label { display: none; } }
 /* mientras corre la animación de verificación, la barra de contacto se oculta */
 .lk-root:has(.lk-overlay) ~ .nd-contact { display: none; }
+
+/* Aviso arriba del login: sesión cerrada por otro dispositivo / cuenta suspendida */
+.nd-notice{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:12px;max-width:min(560px,calc(100vw - 24px));padding:12px 16px;border-radius:12px;font-size:14px;line-height:1.4;color:#fff;background:rgba(40,10,10,.92);border:1px solid rgba(255,90,90,.45);box-shadow:0 10px 30px rgba(0,0,0,.5);backdrop-filter:blur(8px)}
+.nd-notice.is-session{background:rgba(30,22,6,.92);border-color:rgba(251,191,36,.5)}
+.nd-notice button{flex:none;width:26px;height:26px;border-radius:50%;border:0;cursor:pointer;font-size:18px;line-height:1;color:#fff;background:rgba(255,255,255,.12)}
+.nd-notice button:hover{background:rgba(255,255,255,.22)}

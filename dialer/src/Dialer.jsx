@@ -6,6 +6,7 @@ import FallingLines from './FallingLines';
 import { CallsChart, DayTimeline, LiveCallCard } from './Insights';
 import { ToastHost, toast } from './Toasts';
 import PdfEditor from './PdfEditor';
+import AdminSecurity from './AdminSecurity';
 
 // Recarga de cuentas reseller: de $50 a $500 por operación (el servidor aplica el mismo rango).
 const RESELLER_MIN_RECHARGE = 50;
@@ -1502,6 +1503,7 @@ export default function Dialer({ user, token, onLogout }) {
   useEffect(() => {
     if ((active === 'admin-customers' || active === 'admin-cdr') && !isStaff) setActive('dashboard');
     if (active === 'admin-resellers' && !user?.isAdmin) setActive('dashboard');
+    if (active === 'admin-security' && !user?.isAdmin) setActive('dashboard');
   }, [active, user?.isAdmin, isStaff]);
 
   useEffect(() => {
@@ -1711,6 +1713,7 @@ export default function Dialer({ user, token, onLogout }) {
             ...(isStaff ? [{ g: 'Admin', k: 'admin-customers', t: 'Clientes', f: 'Clientes' }] : []),
             ...(isStaff ? [{ k: 'admin-cdr', t: 'CDR Glob.', f: 'CDR Global', fn: () => loadAdminCdr(1) }] : []),
             ...(user?.isAdmin ? [{ k: 'admin-resellers', t: 'Resellers', f: 'Resellers', fn: loadResellers }] : []),
+            ...(user?.isAdmin ? [{ k: 'admin-security', t: 'Seguridad', f: 'Seguridad de acceso' }] : []),
           ];
           return (
             <nav className="cs-nav cs-rail-nav" aria-label="Navegación principal">
@@ -4752,6 +4755,8 @@ export default function Dialer({ user, token, onLogout }) {
         })()}
 
         {/* ── RESELLERS ADMIN ───────────────────────────────────────────────── */}
+        {active === 'admin-security' && user?.isAdmin && <AdminSecurity token={token} />}
+
         {active === 'admin-resellers' && user?.isAdmin && (
           <section className="cs-card" style={{ marginTop: 16 }}>
             <div className="cs-section-head">

@@ -1063,5 +1063,79 @@ router.get('/live-sessions', authAdmin, async (req, res) => {
   }
 });
 
+// ───────────────────────── Seguridad: IPs de login y bloqueo SIP por IP ─────────────────────────
+
+const IP_RE = /^(\d{1,3}\.){3}\d{1,3}(\/\d{1,2})?$/;
+function validIpv4(v) {
+  if (!IP_RE.test(v)) return false;
+  const [ip, mask] = v.split('/');
+  if (ip.split('.').some((o) => Number(o) > 255)) return false;
+  return mask === undefined || Number(mask) <= 32;
+}
+
+// Cuentas que entraron desde varias IPs, candidatos a cuenta compartida, más últimos logins y bloqueos SIP
+router.get('/security/login-alerts', async (req, res) => {
+  const { toMs } = require('../sessions');
+  const hours = Math.min(Math.max(parseInt(req.query.hours || '24', 10) || 24, 1), 24 * 30);
+  const minIps = Math.min(Math.max(parseInt(req.query.min_ips || '3', 10) || 3, 2), 50);
+  const since = Date.now() - hours * 3600000;
+  try {
+    const ev = await db.pool.query(
+      'SELECT id, user_id, username, ip, user_agent, created_at FROM login_events ORDER BY id DESC LIMIT 20000'
+    );
+    const users = await db.pool.query('SELECT id, username, status, sip_allowed_ip FROM users');
+    const byId = new Map(users.rows.map((u) => [Number(u.id), u]));
+    const agg = new Map();
+    for (const e of ev.rows) {
+      const t = toMs(e.created_at);
+      if (t < since) continue;
+      const uid = Number(e.user_id);
+      const u = byId.get(uid);
+      if (!u || isAdminUsername(u.username) || isManagerUsername(u.username)) continue;
+      let a = agg.get(uid);
+      if (!a) { a = { user_id: uid, username: u.username, status: u.status, sip_allowed_ip: u.sip_allowed_ip || null, logins: 0, last_login: t, last_ip: e.ip, ips: new Map() }; agg.set(uid, a); }
+      a.logins += 1;
+      if (t > a.last_login) { a.last_login = t; a.last_ip = e.ip; }
+      const cur = a.ips.get(e.ip) || { ip: e.ip, count: 0, last: 0 };
+      cur.count += 1; if (t > cur.last) cur.last = t;
+      a.ips.set(e.ip, cur);
+    }
+    const all = [...agg.values()].map((a) => ({
+      user_id: a.user_id, username: a.username, status: a.status, sip_allowed_ip: a.sip_allowed_ip,
+      logins: a.logins, distinct_ips: a.ips.size,
+      last_login: new Date(a.last_login).toISOString(), last_ip: a.last_ip,
+      ips: [...a.ips.values()].sort((x, y) => y.last - x.last).map((i) => ({ ip: i.ip, count: i.count, last: new Date(i.last).toISOString() })),
+    }));
+    const alerts = all.filter((a) => a.distinct_ips >= minIps).sort((x, y) => y.distinct_ips - x.distinct_ips || y.logins - x.logins);
+    const recent = ev.rows.slice(0, 60).map((e) => ({
+      username: e.username, ip: e.ip, user_agent: e.user_agent || '', at: new Date(toMs(e.created_at)).toISOString(),
+    }));
+    const locks = users.rows.filter((u) => u.sip_allowed_ip).map((u) => ({ user_id: Number(u.id), username: u.username, sip_allowed_ip: u.sip_allowed_ip }));
+    res.json({ ok: true, hours, min_ips: minIps, alerts, recent, locks });
+  } catch (err) {
+    console.error('[admin] login-alerts:', err);
+    res.status(500).json({ ok: false, error: safeError(err) });
+  }
+});
+
+// Fijar (o quitar) la única IP desde la que una cuenta puede registrar/usar su teléfono SIP
+router.put('/security/sip-lock', async (req, res) => {
+  const userId = parseInt(req.body?.user_id, 10);
+  const raw = req.body?.ip == null ? '' : String(req.body.ip).trim();
+  if (!userId) return res.status(400).json({ ok: false, error: 'Falta user_id' });
+  if (raw && !validIpv4(raw)) return res.status(400).json({ ok: false, error: 'IP no válida. Usa formato 203.0.113.5 (o con máscara 203.0.113.0/24).' });
+  try {
+    const u = await db.pool.query('SELECT id, username FROM users WHERE id = $1', [userId]);
+    if (!u.rows.length) return res.status(404).json({ ok: false, error: 'Usuario no encontrado' });
+    await db.pool.query('UPDATE users SET sip_allowed_ip = $1 WHERE id = $2', [raw || null, userId]);
+    let asterisk_sync = null;
+    try { asterisk_sync = await require('../asteriskSync').syncToAsterisk(); } catch (e) { asterisk_sync = { ok: false, detail: e.message }; }
+    res.json({ ok: true, user_id: userId, username: u.rows[0].username, sip_allowed_ip: raw || null, asterisk_sync });
+  } catch (err) {
+    console.error('[admin] sip-lock:', err);
+    res.status(500).json({ ok: false, error: safeError(err) });
+  }
+});
+
 module.exports = router;
 
