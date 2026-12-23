@@ -7,6 +7,7 @@ import { CallsChart, DayTimeline, LiveCallCard } from './Insights';
 import { ToastHost, toast } from './Toasts';
 import PdfEditor from './PdfEditor';
 import AdminSecurity from './AdminSecurity';
+import TelegramLink from './TelegramLink';
 
 // Recarga de cuentas reseller: de $50 a $500 por operación (el servidor aplica el mismo rango).
 const RESELLER_MIN_RECHARGE = 50;
@@ -3864,6 +3865,8 @@ export default function Dialer({ user, token, onLogout }) {
             )}
           </section>
         )}
+
+        {active === 'settings' && <TelegramLink token={token} />}
 
         {active === 'account-changepassword' && (
           <section className="cs-card" style={{ marginTop: 16 }}>

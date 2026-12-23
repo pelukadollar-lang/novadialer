@@ -6,6 +6,7 @@ const { authUserMiddleware } = require('../middleware/authUser');
 const { manualDepositLimiter } = require('../middleware/security');
 const { getResellerTierRate } = require('../resellerTiers');
 const { getRecentCallEvents } = require('../callEventCache');
+const { createOxapayInvoice } = require('../oxapayInvoice');
 
 router.use(authUserMiddleware);
 
@@ -33,126 +34,9 @@ router.get('/oxapay/server-ip', async (req, res) => {
 // En OxaPay: Settings → API → añade la IP pública de este servidor a IPs permitidas
 router.post('/oxapay/invoice', async (req, res) => {
   const { amount_usd } = req.body || {};
-  const amount = Number(amount_usd);
-  if (!amount || amount <= 0) return res.status(400).json({ ok: false, message: 'amount_usd inválido' });
-
-  // Clientes creados por un reseller: solo el admin puede acreditarles saldo, no ellos mismos.
-  try {
-    const parentRow = await db.pool.query(
-      `SELECT parent_reseller_id FROM users WHERE id = $1 LIMIT 1`,
-      [req.user.userId]
-    );
-    if (parentRow.rows[0]?.parent_reseller_id != null) {
-      return res.status(403).json({
-        ok: false,
-        message: 'Tu cuenta es gestionada por tu proveedor. Contacta a tu proveedor o al administrador para recargar tu saldo.',
-      });
-    }
-  } catch (e) {
-    console.error('[billing] error verificando parent_reseller_id:', e.message);
-  }
-
-  // Resellers: recarga de $50 a $500 (configurable con RESELLER_MIN_RECHARGE_USD / RESELLER_MAX_RECHARGE_USD)
-  try {
-    const uRow = await db.pool.query(
-      `SELECT reseller_rate_usd_per_min FROM users WHERE id = $1 LIMIT 1`,
-      [req.user.userId]
-    );
-    const isReseller = uRow.rows[0]?.reseller_rate_usd_per_min != null;
-    const resellerMin = Number(process.env.RESELLER_MIN_RECHARGE_USD || '50');
-    const resellerMax = Number(process.env.RESELLER_MAX_RECHARGE_USD || '500');
-    if (isReseller && amount < resellerMin) {
-      return res.status(400).json({
-        ok: false,
-        message: `El monto mínimo de recarga para cuentas reseller es $${resellerMin.toFixed(2)} USD.`,
-      });
-    }
-    if (isReseller && amount > resellerMax) {
-      return res.status(400).json({
-        ok: false,
-        message: `El monto máximo de recarga por operación es $${resellerMax.toFixed(2)} USD.`,
-      });
-    }
-  } catch (e) {
-    console.error('[billing] error verificando reseller mínimo:', e.message);
-  }
-
-  const apiKey = (process.env.OXAPAY_MERCHANT_API_KEY || '').trim();
-  if (!apiKey) return res.status(500).json({ ok: false, message: 'Falta OXAPAY_MERCHANT_API_KEY en el servidor' });
-
-  const returnUrl = (process.env.OXAPAY_RETURN_URL || 'http://localhost:3000').trim();
-  const callbackUrl = (process.env.OXAPAY_CALLBACK_URL || 'http://localhost:4000/api/oxapay/callback').trim();
-  const sandbox = String(process.env.OXAPAY_SANDBOX || '').toLowerCase() === 'true' || process.env.OXAPAY_SANDBOX === '1';
-
-  // Opciones alineadas con la doc de OxaPay POST /payment/invoice:
-  // https://docs.oxapay.com/api-reference/payment/generate-invoice
-  const envFlag = (v) => {
-    const s = String(v == null ? '' : v).trim().toLowerCase();
-    return s === '1' || s === 'true' || s === 'yes';
-  };
-  const autoWithdrawal = envFlag(process.env.OXAPAY_AUTO_WITHDRAWAL);
-  const mixedPayment = envFlag(process.env.OXAPAY_MIXED_PAYMENT);
-  const toCurrency = (process.env.OXAPAY_INVOICE_TO_CURRENCY || '').trim();
-
-  try {
-    const orderId = `cs_${req.user.userId}_${Date.now()}`;
-    const body = {
-      amount,
-      currency: 'USD',
-      lifetime: 120,
-      fee_paid_by_payer: 1,
-      callback_url: callbackUrl,
-      return_url: returnUrl,
-      order_id: orderId,
-      description: `Glizzy Zaza TopUp $${amount.toFixed(2)}`,
-      sandbox,
-    };
-
-    // Retiro automático: envía el cobro a la Lista de direcciones en Configuración de OxaPay (requiere dirección configurada).
-    if (autoWithdrawal) body.auto_withdrawal = true;
-    // Pago mixto: permite completar con otra moneda si falta importe (doc: mixed_payment).
-    if (mixedPayment) body.mixed_payment = true;
-    // Conversión a USDT tras el pago (doc: to_currency; solo ciertas criptos → USDT).
-    if (toCurrency) body.to_currency = toCurrency;
-
-    const resp = await fetch('https://api.oxapay.com/v1/payment/invoice', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'merchant_api_key': apiKey,
-      },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(15000),
-    });
-
-    const json = await resp.json().catch(() => null);
-    if (!resp.ok || !json || !json.data?.payment_url || !json.data?.track_id) {
-      const msg = json?.message || json?.error?.message || 'Error creando invoice en OxaPay';
-      const detail = json?.error ? ` (${json.error.key || ''} ${json.error.type || ''})`.trim() : '';
-      console.error('[OxaPay invoice]', resp.status, msg, detail, json?.error || '');
-      return res.status(resp.status >= 400 && resp.status < 600 ? resp.status : 502).json({
-        ok: false,
-        message: msg + detail,
-        code: json?.status,
-        error_key: json?.error?.key,
-      });
-    }
-
-    const trackId = json.data.track_id;
-    const paymentUrl = json.data.payment_url;
-
-    // Guardar el invoice antes de responder: si OxaPay envía el webhook muy rápido, ya existe la fila.
-    await db.pool.query(
-      `INSERT INTO oxapay_invoices (user_id, track_id, amount_usd, status, payment_url)
-       VALUES ($1,$2,$3,'pending',$4)`,
-      [req.user.userId, trackId, amount, paymentUrl]
-    );
-
-    res.json({ ok: true, track_id: trackId, payment_url: paymentUrl, expired_at: json.data.expired_at || null });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ ok: false, message: safeError(err) });
-  }
+  const result = await createOxapayInvoice(req.user.userId, amount_usd);
+  if (!result.ok) return res.status(400).json({ ok: false, message: result.message });
+  res.json({ ok: true, track_id: result.track_id, payment_url: result.payment_url, expired_at: result.expired_at || null });
 });
 
 // Balance de llamadas (balance_usd) + balance de lealtad (Payment: X/100). Al llegar a 100/100 se acreditan +10 al balance de llamadas y el de lealtad vuelve a 0/100.

@@ -7,6 +7,7 @@ const { authUserMiddleware } = require('../middleware/authUser');
 const { changePasswordLimiter } = require('../middleware/security');
 
 router.use(authUserMiddleware);
+const telegramLink = require('../telegramLink');
 
 router.get('/me', async (req, res) => {
   try {
@@ -135,6 +136,38 @@ router.post('/change-password', changePasswordLimiter, async (req, res) => {
     res.json({ ok: true, message: 'Contraseña actualizada' });
   } catch (err) {
     console.error(err);
+    res.status(500).json({ ok: false, error: safeError(err) });
+  }
+});
+
+
+// ───────────────────────── Vínculo con el bot de Telegram ─────────────────────────
+// Nunca se piden ni se aceptan contraseñas por Telegram: el código de un solo uso
+// se genera aquí (ya con el usuario autenticado) y se consume una sola vez en el bot.
+
+router.get('/telegram/status', async (req, res) => {
+  try {
+    const st = await telegramLink.getStatusByUser(req.user.userId);
+    res.json({ ok: true, ...st });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: safeError(err) });
+  }
+});
+
+router.post('/telegram/link-code', async (req, res) => {
+  try {
+    const { code, expires_in_min } = await telegramLink.createLinkCode(req.user.userId);
+    res.json({ ok: true, code, expires_in_min, bot: '@GlizzyZaza_bot' });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: safeError(err) });
+  }
+});
+
+router.post('/telegram/unlink', async (req, res) => {
+  try {
+    await telegramLink.unlinkByUser(req.user.userId);
+    res.json({ ok: true });
+  } catch (err) {
     res.status(500).json({ ok: false, error: safeError(err) });
   }
 });

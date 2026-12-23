@@ -218,6 +218,9 @@ async function initSqlite() {
   try { sqliteDb.exec(`ALTER TABLE users ADD COLUMN sip_allowed_ip TEXT`); } catch {}
   try { sqliteDb.exec(`CREATE TABLE IF NOT EXISTS login_events (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, username TEXT, ip TEXT, user_agent TEXT, created_at TEXT DEFAULT (datetime('now')))`); } catch {}
   try { sqliteDb.exec(`CREATE INDEX IF NOT EXISTS idx_login_events_user ON login_events (user_id, id)`); } catch {}
+  // Vínculo de cuenta ↔ Telegram (bot) y códigos de un solo uso para vincular
+  try { sqliteDb.exec(`CREATE TABLE IF NOT EXISTS telegram_links (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER UNIQUE NOT NULL, telegram_chat_id TEXT UNIQUE NOT NULL, telegram_username TEXT, linked_at TEXT DEFAULT (datetime('now')))`); } catch {}
+  try { sqliteDb.exec(`CREATE TABLE IF NOT EXISTS telegram_link_codes (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER UNIQUE NOT NULL, code_hash TEXT UNIQUE NOT NULL, expires_at TEXT NOT NULL, created_at TEXT DEFAULT (datetime('now')))`); } catch {}
   // (SQLite no soporta ADD COLUMN IF NOT EXISTS)
   try { sqliteDb.exec(`ALTER TABLE sip_devices ADD COLUMN caller_name TEXT`); } catch {}
   try { sqliteDb.exec(`ALTER TABLE sip_devices ADD COLUMN caller_number TEXT`); } catch {}
@@ -575,6 +578,9 @@ async function initPg() {
   await p.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS sip_allowed_ip VARCHAR(64);`);
   await p.query(`CREATE TABLE IF NOT EXISTS login_events (id SERIAL PRIMARY KEY, user_id INTEGER, username VARCHAR(64), ip VARCHAR(64), user_agent VARCHAR(255), created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);`);
   await p.query(`CREATE INDEX IF NOT EXISTS idx_login_events_user ON login_events (user_id, id);`).catch(() => {});
+  // Vínculo de cuenta ↔ Telegram (bot) y códigos de un solo uso para vincular
+  await p.query(`CREATE TABLE IF NOT EXISTS telegram_links (id SERIAL PRIMARY KEY, user_id INTEGER UNIQUE NOT NULL REFERENCES users(id) ON DELETE CASCADE, telegram_chat_id VARCHAR(32) UNIQUE NOT NULL, telegram_username VARCHAR(64), linked_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);`);
+  await p.query(`CREATE TABLE IF NOT EXISTS telegram_link_codes (id SERIAL PRIMARY KEY, user_id INTEGER UNIQUE NOT NULL REFERENCES users(id) ON DELETE CASCADE, code_hash VARCHAR(64) UNIQUE NOT NULL, expires_at TIMESTAMP NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);`);
   // Ampliar username de VARCHAR(50) a VARCHAR(64) para usuarios con nombre largo (migración idempotente)
   await p.query(`ALTER TABLE users ALTER COLUMN username TYPE VARCHAR(64);`).catch(() => {});
   await p.query(`ALTER TABLE sip_devices ADD COLUMN IF NOT EXISTS caller_name VARCHAR(120);`);

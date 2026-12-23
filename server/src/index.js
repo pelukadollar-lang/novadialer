@@ -238,6 +238,12 @@ app.get('/api/build-info', (req, res) => {
     console.error('[startup] Error en cryptoDepositChecker:', err.message);
   }
 
+  try {
+    require('./telegramBot').start();
+  } catch (err) {
+    console.error('[startup] Error en telegramBot:', err.message);
+  }
+
   // Cron: suspender usuarios sin primera recarga tras 24h (cada 10 min)
   const isSqliteMode = process.env.USE_SQLITE === '1' || process.env.USE_SQLITE === 'true';
   async function suspendNoRechargeUsers() {
