@@ -5,7 +5,7 @@ import * as snd from './lockAudio';
 
 const HCAPTCHA_SITE_KEY = import.meta.env.VITE_HCAPTCHA_SITE_KEY || 'f1383c4e-0f0a-415c-a1d0-a00a862ef304';
 const FACE_ANGLES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
-const STAGE_MS = 820;
+const STAGE_MS = 547;
 const SCENE = '/login-scene.webp';
 
 const LOG_POOL = [
@@ -210,7 +210,7 @@ export default function LockLogin({ onLogin, onClassic }) {
     snd.beep(784, 0.38, 0.6, 0.1, 'triangle');
     snd.beep(1046, 0.46, 1.0, 0.1, 'triangle');
     snd.whoosh(1.75);
-    later(() => onLogin(r.token, r.user, r.accessCodeNew || null), 2300);
+    later(() => onLogin(r.token, r.user, r.accessCodeNew || null), 1550);
   };
 
   const settle = (id) => {
@@ -313,13 +313,13 @@ export default function LockLogin({ onLogin, onClassic }) {
   const vidRef = useRef(null);
   const onVidTime = () => {
     const v = vidRef.current;
-    if (v && phase === 'verify' && v.currentTime >= 4.4) { try { v.currentTime = 1.0; } catch { /* */ } }
+    if (v && phase === 'verify' && v.currentTime >= 2.93) { try { v.currentTime = 0.67; } catch { /* */ } }
   };
   useEffect(() => {
     const v = vidRef.current;
     if (!v) return;
     if (phase === 'unlock') {
-      if (Math.abs(v.currentTime - 4.1) > 0.6) { try { v.currentTime = 4.0; } catch { /* */ } }
+      if (Math.abs(v.currentTime - 2.73) > 0.4) { try { v.currentTime = 2.67; } catch { /* */ } }
       v.play().catch(() => {});
     }
   }, [phase]);
