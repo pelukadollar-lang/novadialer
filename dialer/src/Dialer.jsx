@@ -2848,7 +2848,7 @@ export default function Dialer({ user, token, onLogout }) {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 12, marginBottom: 14 }}>
                 <div>
                   <div style={{ fontSize: 12, color: 'rgba(180,180,180,0.9)', marginBottom: 4 }}>Nombre del proveedor</div>
-                  <input className="cs-field" value={sipProvider.name} onChange={e => setSipProvider(p => ({ ...p, name: e.target.value }))} placeholder="ej. Mystic Solutions" />
+                  <input className="cs-field" value={sipProvider.name} onChange={e => setSipProvider(p => ({ ...p, name: e.target.value }))} />
                 </div>
                 <div>
                   <div style={{ fontSize: 12, color: 'rgba(180,180,180,0.9)', marginBottom: 4 }}>Host (IP o dominio) *</div>
@@ -2860,7 +2860,7 @@ export default function Dialer({ user, token, onLogout }) {
                 </div>
                 <div>
                   <div style={{ fontSize: 12, color: 'rgba(180,180,180,0.9)', marginBottom: 4 }}>Usuario SIP *</div>
-                  <input className="cs-field" value={sipProvider.username} onChange={e => setSipProvider(p => ({ ...p, username: e.target.value }))} placeholder="ej. richard22" />
+                  <input className="cs-field" value={sipProvider.username} onChange={e => setSipProvider(p => ({ ...p, username: e.target.value }))} />
                 </div>
                 <div>
                   <div style={{ fontSize: 12, color: 'rgba(180,180,180,0.9)', marginBottom: 4 }}>Contraseña SIP</div>
