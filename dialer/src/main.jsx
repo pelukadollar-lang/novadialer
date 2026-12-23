@@ -11,6 +11,8 @@ import './Dashboard.pages.css';
 import './Dashboard.insights.css';
 import './Dashboard.devices.css';
 import './Dashboard.nova.css';
+import './Dashboard.console.css';
+import './Dashboard.dash.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

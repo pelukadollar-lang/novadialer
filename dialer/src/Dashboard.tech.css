@@ -14,7 +14,7 @@
     linear-gradient(100deg, rgba(5,5,8,0.93) 0%, rgba(6,6,10,0.8) 40%, rgba(6,6,10,0.6) 100%),
     radial-gradient(40% 34% at 82% 6%, rgba(255, 0, 0, 0.16), transparent 70%),
     radial-gradient(34% 30% at 8% 96%, rgba(255, 0, 0, 0.08), transparent 70%),
-    url('/dashboard-bg.jpg') center 30% / cover no-repeat fixed;
+    url('/dashboard-bg-rm.jpg') center 30% / cover no-repeat fixed;
 }
 .cs-shell::after {
   content: "";

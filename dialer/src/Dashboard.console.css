@@ -1,0 +1,49 @@
+/* ═══════════════════════════════════════════════════════════
+   CONSOLA DE LLAMADAS — panel propio de Glizzy Zaza
+   (sustituye al marco de teléfono: es una tarjeta plana de cristal)
+═══════════════════════════════════════════════════════════ */
+.cs-stage > .nd-console { grid-area: phone; align-self: start; justify-self: stretch; width: 100%; }
+.nd-console {
+  position: relative; display: flex; flex-direction: column; min-height: 380px;
+  border-radius: 18px; overflow: hidden;
+  background: linear-gradient(180deg, rgba(8,16,12,0.78), rgba(5,10,10,0.84));
+  border: 1px solid rgba(120,255,150,0.22);
+  box-shadow: 0 18px 50px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(255,255,255,0.03), 0 0 30px rgba(110,255,120,0.10);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  animation: ndFade 420ms ease backwards;
+}
+.nd-console::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, #7dff7a, #22d3ee, transparent); opacity: .8; }
+.nd-console.is-live { border-color: rgba(120,255,150,0.5); box-shadow: 0 18px 50px rgba(0,0,0,0.5), 0 0 40px rgba(110,255,120,0.28); }
+.nd-console-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 18px 10px; }
+.nd-console-head h3 { margin: 0; font-size: 15px; }
+.nd-console-pill { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px; border-radius: 999px;
+  font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.6); border: 1px solid rgba(255,255,255,0.16); }
+.nd-console-pill i { width: 7px; height: 7px; border-radius: 50%; background: #64748b; }
+.nd-console-pill.is-live { color: #86efac; border-color: rgba(134,239,172,0.55); }
+.nd-console-pill.is-live i { background: #4ade80; box-shadow: 0 0 8px #4ade80; animation: csLivePulse 1.4s ease-in-out infinite; }
+.nd-console-body { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+
+/* Reposo */
+.nd-console-idle { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 14px 22px 22px; text-align: center; }
+.nd-wave { display: flex; align-items: center; justify-content: center; gap: 4px; height: 64px; margin-bottom: 6px; }
+.nd-wave span { width: 4px; border-radius: 4px; background: linear-gradient(180deg, #7dff7a, #22d3ee); opacity: .75;
+  height: calc(12px + 26px * abs(sin(var(--i) * 0.55))); animation: ndWave 1.8s ease-in-out infinite; animation-delay: calc(var(--i) * -90ms); }
+@keyframes ndWave { 0%,100% { transform: scaleY(.35); } 50% { transform: scaleY(1); } }
+.nd-console-idle-title { margin: 0; font-size: 16px; font-weight: 700; }
+.nd-console-idle-sub { margin: 0; max-width: 250px; font-size: 13px; line-height: 1.5; color: rgba(255,255,255,0.58); }
+.nd-console-bal { margin-top: 10px; width: 100%; display: flex; align-items: center; justify-content: space-between;
+  padding: 11px 14px; border-radius: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.10); }
+.nd-console-bal span { font-size: 12px; color: rgba(255,255,255,0.6); }
+.nd-console-bal strong { font-size: 20px; font-variant-numeric: tabular-nums; }
+.nd-console-btn { margin-top: 6px; padding: 9px 16px; border-radius: 999px; cursor: pointer; font: inherit; font-size: 13px; font-weight: 700;
+  color: #eafff0; background: rgba(110,255,120,0.12); border: 1px solid rgba(120,255,150,0.45); transition: background .2s; }
+.nd-console-btn:hover { background: rgba(110,255,120,0.24); }
+
+/* Llamada activa: la tarjeta plana reutiliza los datos, sin anillos ni botones de teléfono */
+.nd-console .cs-phone-call { height: auto; flex: 1; padding: 8px 18px 24px; border-radius: 0; }
+.nd-console .cs-phone-ring, .nd-console .cs-phone-controls { display: none; }
+.nd-console-foot { display: flex; justify-content: center; gap: 6px; padding: 0 0 14px; }
+.nd-console-foot button { width: 8px; height: 8px; padding: 0; border-radius: 50%; border: 0; cursor: pointer; background: rgba(255,255,255,0.28); }
+.nd-console-foot button.on { background: #4ade80; }
+@media (max-width: 1180px) { .nd-console { min-height: 0; } }

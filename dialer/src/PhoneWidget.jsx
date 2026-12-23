@@ -128,56 +128,6 @@ function formatDuration(sec) {
 }
 
 /* ════════════════════════════════════════════
-   PANTALLA DE REPOSO — Reloj estilo iPhone
-════════════════════════════════════════════ */
-function LockScreen({ balance }) {
-  const [now, setNow] = useState(new Date());
-  useEffect(() => {
-    const t = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(t);
-  }, []);
-  const h = (now.getHours() % 12 || 12).toString().padStart(2, '0');
-  const m = now.getMinutes().toString().padStart(2, '0');
-  const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-  const dateStr = `${DAYS[now.getDay()]}, ${MONTHS[now.getMonth()]} ${now.getDate()}`;
-
-  return (
-    <div className="cs-phone-lock">
-      {/* Fondo con gradiente suave */}
-      <div className="cs-phone-lock-bg" />
-      <div className="cs-phone-status" aria-hidden>
-        <span>{h}:{m}</span>
-        <span className="cs-phone-status-icons">
-          <svg viewBox="0 0 18 12" width="16" height="11"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5" width="3" height="7" rx="1" fill="currentColor"/><rect x="10" y="2.5" width="3" height="9.5" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor" opacity=".35"/></svg>
-          <svg viewBox="0 0 26 12" width="24" height="11"><rect x="0.5" y="0.5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="16" height="8" rx="2" fill="currentColor"/><rect x="23" y="4" width="2" height="4" rx="1" fill="currentColor" opacity=".5"/></svg>
-        </span>
-      </div>
-      <div className="cs-phone-lock-date">{dateStr}</div>
-      <div className="cs-phone-lock-time">{h}:{m}</div>
-      <div className="cs-phone-lock-idle">
-        <span className="cs-phone-idle-dot" />
-        No active calls
-      </div>
-      {balance !== undefined && balance !== null && (
-        <div className="cs-phone-lock-card">
-          <span className="cs-phone-lock-card-label">Glizzy Zaza · Balance</span>
-          <span className="cs-phone-lock-card-value">${Number(balance || 0).toFixed(2)}</span>
-        </div>
-      )}
-      <div className="cs-phone-lock-bottom">
-        <div className="cs-phone-lock-icon" title="Flashlight">
-          <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-        </div>
-        <div className="cs-phone-lock-icon" title="Camera">
-          <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ════════════════════════════════════════════
    PANTALLA DE LLAMADA ACTIVA
 ════════════════════════════════════════════ */
 
@@ -344,24 +294,11 @@ function formatPhone(num) {
   return num;
 }
 
-/* Inclina el teléfono hacia el puntero (solo mouse). Escribe --tx/--ty en el contenedor. */
-function tiltPhone(e) {
-  if (e.pointerType !== 'mouse') return;
-  const r = e.currentTarget.getBoundingClientRect();
-  e.currentTarget.style.setProperty('--tx', (((e.clientX - r.left) / r.width - 0.5) * 2).toFixed(3));
-  e.currentTarget.style.setProperty('--ty', (((e.clientY - r.top) / r.height - 0.5) * 2).toFixed(3));
-}
-function resetPhone(e) {
-  e.currentTarget.style.setProperty('--tx', 0);
-  e.currentTarget.style.setProperty('--ty', 0);
-}
-
 /* ════════════════════════════════════════════
    COMPONENTE PRINCIPAL
 ════════════════════════════════════════════ */
-const DEPTH_LAYERS = Array.from({ length: 16 }, (_, i) => i + 1);
 
-export default function PhoneWidget({ token, balance, onLiveChange }) {
+export default function PhoneWidget({ token, balance, onLiveChange, onOpenDevices }) {
   const [sessions, setSessions] = useState([]);
   const [idx, setIdx] = useState(0);
 
@@ -403,77 +340,48 @@ export default function PhoneWidget({ token, balance, onLiveChange }) {
   }, [sessions]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className="cs-phone-widget" onPointerMove={tiltPhone} onPointerLeave={resetPhone}>
-      {/* Perspectiva 3D */}
-      <div className="cs-phone-perspective">
-        <div className="cs-phone-sway">
-          <div className={`cs-phone-frame ${isActive ? 'cs-phone-active' : ''}`}>
-
-            {/* Grosor del cuerpo: capas apiladas hacia atrás (se ven al inclinar) */}
-            {DEPTH_LAYERS.map((n) => (
-              <div key={n} className="cs-phone-layer" style={{ '--n': n }} aria-hidden />
-            ))}
-            <div className="cs-phone-back" aria-hidden />
-
-            {/* Botón Action (izq arriba) */}
-            <div className="cs-phone-btn-action" />
-            {/* Volumen izquierda */}
-            <div className="cs-phone-btn-volu" />
-            <div className="cs-phone-btn-vold" />
-            {/* Power derecha */}
-            <div className="cs-phone-btn-pwr" />
-
-            {/* Dynamic Island */}
-            <div className={`cs-phone-island ${isActive ? 'cs-island-active' : ''}`} />
-
-            {/* Pantalla */}
-            <div className="cs-phone-screen">
-              {current ? <CallScreen session={current} token={token} /> : <LockScreen balance={balance} />}
-            </div>
-
-            {/* Reflejo de cristal sobre la pantalla */}
-            <div className="cs-phone-screen-glare" />
-            {/* Luz especular que sigue al puntero */}
-            <div className="cs-phone-light" />
-
-            {/* Home bar */}
-            <div className="cs-phone-home" />
-          </div>
-        </div>
-        {/* Sombra de contacto sobre la superficie */}
-        <div className="cs-phone-floor" aria-hidden />
-      </div>
-
-      {/* Indicadores de sesión */}
-      <div className="cs-phone-footer">
+    <section className={`nd-console${isActive ? ' is-live' : ''}`} aria-label="Consola de llamadas">
+      <header className="nd-console-head">
+        <h3>Consola de llamadas</h3>
         {isActive ? (
-          <>
-            <span className="cs-phone-live-dot" />
-            <span style={{ color: '#4ade80', fontWeight: 600 }}>{sessions.length} live call{sessions.length !== 1 ? 's' : ''}</span>
-            {sessions.length > 1 && (
-              <span style={{ color: '#444' }}>
-                &nbsp;·&nbsp;
-                {sessions.map((_, i) => (
-                  <span
-                    key={i}
-                    onClick={() => setIdx(i)}
-                    style={{
-                      display: 'inline-block', width: 6, height: 6, borderRadius: '50%',
-                      background: i === idx ? '#f97316' : '#333',
-                      margin: '0 2px', cursor: 'pointer', transition: 'background .2s',
-                    }}
-                  />
-                ))}
-              </span>
-            )}
-          </>
+          <span className="nd-console-pill is-live">
+            <i /> {sessions.length} en vivo
+          </span>
         ) : (
-          <>
-            <span style={{ display: 'inline-block', width: 6, height: 6, borderRadius: '50%', background: '#4ade80', boxShadow: '0 0 6px rgba(74,222,128,0.7)' }} />
-            <span style={{ color: 'rgba(255,255,255,0.38)', fontWeight: 500 }}>No calls in progress</span>
-          </>
+          <span className="nd-console-pill"><i /> En espera</span>
+        )}
+      </header>
+
+      <div className="nd-console-body">
+        {current ? (
+          <CallScreen session={current} token={token} />
+        ) : (
+          <div className="nd-console-idle">
+            <div className="nd-wave" aria-hidden>
+              {Array.from({ length: 21 }, (_, i) => <span key={i} style={{ '--i': i }} />)}
+            </div>
+            <p className="nd-console-idle-title">Sin llamadas en curso</p>
+            <p className="nd-console-idle-sub">Cuando llames desde tu dispositivo SIP, la llamada aparecerá aquí en vivo con su costo.</p>
+            {balance !== undefined && balance !== null && (
+              <div className="nd-console-bal">
+                <span>Saldo disponible</span>
+                <strong>${Number(balance || 0).toFixed(2)}</strong>
+              </div>
+            )}
+            {onOpenDevices && (
+              <button type="button" className="nd-console-btn" onClick={onOpenDevices}>Ver mis dispositivos SIP</button>
+            )}
+          </div>
         )}
       </div>
-    </div>
+
+      {sessions.length > 1 && (
+        <footer className="nd-console-foot">
+          {sessions.map((_, i) => (
+            <button key={i} type="button" aria-label={`Llamada ${i + 1}`} className={i === idx ? 'on' : ''} onClick={() => setIdx(i)} />
+          ))}
+        </footer>
+      )}
+    </section>
   );
 }

@@ -9,10 +9,10 @@
   inset: 0 !important;
   animation: none !important;
   background:
-    linear-gradient(100deg, rgba(4,7,11,0.55) 0%, rgba(5,9,14,0.30) 34%, rgba(6,11,17,0.16) 62%, rgba(6,12,18,0.10) 100%),
+    linear-gradient(100deg, rgba(3,6,9,0.74) 0%, rgba(4,8,12,0.58) 38%, rgba(5,9,14,0.46) 70%, rgba(5,10,15,0.40) 100%),
     radial-gradient(ellipse 70% 60% at 80% 14%, rgba(255,0,0,0.14), transparent 60%),
-    url('/dashboard-bg.jpg') 50% 38% / cover no-repeat fixed !important;
-  filter: saturate(1.25) brightness(1.08) contrast(1.04);
+    url('/dashboard-bg-rm.jpg') 50% 50% / cover no-repeat fixed !important;
+  filter: saturate(1) brightness(0.85) contrast(1.02);
 }
 .cs-shell::after { display: none !important; }
 .cs-panel-with-bg { background-image: none !important; background-color: #070a0e !important; }

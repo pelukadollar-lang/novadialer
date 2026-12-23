@@ -84,8 +84,8 @@ export function CallsChart({ token }) {
             <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Llamadas por día, ${total} en total`}>
               <defs>
                 <linearGradient id="csChartFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#f97316" stopOpacity="0.45" />
-                  <stop offset="70%" stopColor="#7f1d1d" stopOpacity="0.14" />
+                  <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.45" />
+                  <stop offset="70%" stopColor="#0e7490" stopOpacity="0.14" />
                   <stop offset="100%" stopColor="#000" stopOpacity="0" />
                 </linearGradient>
               </defs>

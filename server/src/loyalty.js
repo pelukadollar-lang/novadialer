@@ -1,4 +1,5 @@
 /**
+ * [DESACTIVADO] El bono de lealtad ya no se acredita (extraBonus = 0 más abajo).
  * Lealtad (lo que se muestra en Payment como X/100 +10%):
  * - Cada recarga suma solo al "balance de lealtad" (el contador 0→100 en Payment).
  * - El monto recargado se acredita al balance de llamadas (balance_usd).
@@ -29,8 +30,10 @@ async function applyReloadWithLoyalty(userId, amountUsd) {
   const totalReloaded = Number(r.rows[0].total_reloaded_usd) || 0;
   const bonusesGiven = Number(r.rows[0].loyalty_bonuses_given) || 0;
   const newTotal = totalReloaded + amount;
-  const newBonuses = Math.floor(newTotal / 100);
-  const extraBonus = Math.max(0, (newBonuses - bonusesGiven) * 10);
+  // Bono de lealtad DESACTIVADO (decisión del dueño): ya no se regalan $10 por cada $100.
+  // Se sigue acumulando total_reloaded_usd (lo usan los niveles de reseller).
+  const newBonuses = bonusesGiven;
+  const extraBonus = 0;
   const grantNow = extraBonus > 0;
 
   await db.pool.query(

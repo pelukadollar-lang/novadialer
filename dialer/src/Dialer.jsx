@@ -81,9 +81,8 @@ export default function Dialer({ user, token, onLogout }) {
   const [ratesPagination, setRatesPagination] = useState({ total: 0, limit: 100, page: 1 });
   const [balance, setBalance] = useState(0);
   const [balanceOk, setBalanceOk] = useState(false); // el saldo se leyó bien del servidor
+  const [dashTab, setDashTab] = useState('days');
   const [lowBalDismissedAt, setLowBalDismissedAt] = useState(null); // saldo con el que se cerró el aviso
-  const [paymentProgress, setPaymentProgress] = useState(0);
-  const [lastLoyaltyBonusAt, setLastLoyaltyBonusAt] = useState(null);
   const [payments, setPayments] = useState([]);
   const [transactions, setTransactions] = useState([]);
   const [topupAmount, setTopupAmount] = useState('');
@@ -670,8 +669,6 @@ export default function Dialer({ user, token, onLogout }) {
     if (b.ok) {
       setBalance(Number(b.balance_usd || 0));
       setBalanceOk(true);
-      setPaymentProgress(Number(b.payment_progress ?? 0));
-      setLastLoyaltyBonusAt(b.last_loyalty_bonus_at || null);
       setBillingRates({
         display: b.display_rate_usd_per_min != null ? Number(b.display_rate_usd_per_min) : null,
         charge: b.charge_rate_usd_per_min != null ? Number(b.charge_rate_usd_per_min) : null,
@@ -1584,16 +1581,6 @@ export default function Dialer({ user, token, onLogout }) {
   const showLowBalance = !!user && !user.isAdmin && billingLoaded && balanceOk && balance <= LOW_BALANCE_USD && lowBalDismissedAt !== balance;
 
   const kpiBalance = useMemo(() => Number(balance || 0).toFixed(2), [balance]);
-  const kpiPaymentLoyalty = useMemo(() => {
-    const p = Number(paymentProgress ?? 0);
-    return `${p}/100 +10%`;
-  }, [paymentProgress]);
-  const showLoyaltyCongrats = useMemo(() => {
-    if (!lastLoyaltyBonusAt) return false;
-    const t = new Date(lastLoyaltyBonusAt).getTime();
-    return (Date.now() - t) < 10 * 60 * 1000;
-  }, [lastLoyaltyBonusAt]);
-
   const toggleSipStatus = async (device, newStatus) => {
     try {
       setAccountMsg('');
@@ -1862,99 +1849,43 @@ export default function Dialer({ user, token, onLogout }) {
         )}
 
         {!active.startsWith('account-') && !active.startsWith('reseller-') && !(isReseller && !user?.isAdmin) && (
-        <div className="cs-kpis cs-kpis-5" {...kpiTilt}>
+        <section className="nd-strip" aria-label="Resumen de la cuenta">
           <button
             type="button"
-            className="cs-kpi cs-kpi-color nd-kpi"
-            style={{ textAlign: 'left', cursor: 'pointer' }}
+            className={`nd-strip-bal${lowBalance ? ' is-low' : ''}`}
             onClick={() => { setActive('billing'); loadBilling(); }}
             title="Clic para recargar balance"
           >
-            <div className="cs-kpi-inner">
-              <div className="cs-kpi-icon" title="Balance">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4h-4z"/></svg>
-              </div>
-              <div className="label">Balance</div>
-              <div className="value"><CountUp value={`$${kpiBalance}`} /></div>
-              <div className={`hint${lowBalance ? ' is-low' : ''}`}>{lowBalance ? 'Saldo bajo · toca para recargar →' : 'Toca para recargar →'}</div>
-            </div>
+            <span className="nd-strip-k">Saldo disponible</span>
+            <strong className="nd-strip-v"><CountUp value={`$${kpiBalance}`} /></strong>
+            <span className="nd-strip-h">{lowBalance ? 'Saldo bajo · recarga ahora →' : 'Recargar saldo →'}</span>
           </button>
-
-          <button
-            type="button"
-            className="cs-kpi cs-kpi-color nd-kpi"
-            style={{ textAlign: 'left', cursor: 'pointer' }}
-            onClick={() => { setActive('cdr'); loadCalls(); }}
-          >
-            <div className="cs-kpi-inner">
-              <div className="cs-kpi-icon" title="Llamadas">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3 5.2 2 2 0 0 1 5 3h3a2 2 0 0 1 2 1.7c.2 1 .5 2.1.9 3a2 2 0 0 1-.5 2.1L9.9 11a16 16 0 0 0 3.1 3.1l1.2-1.2a2 2 0 0 1 2.1-.5c.9.4 2 .7 3 .9A2 2 0 0 1 22 16.9Z"/></svg>
-              </div>
-              <div className="label">Llamadas hoy</div>
-              <div className="value">{callsLoaded ? <CountUp value={kpis.today} /> : <span className="cs-skel cs-skel-num" />}</div>
-              <div className="hint">Clic para ver registro (CDR)</div>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            className="cs-kpi cs-kpi-color nd-kpi"
-            style={{ textAlign: 'left', cursor: 'pointer', width: '100%' }}
-            onClick={(e) => { e.preventDefault(); e.stopPropagation(); setActive('transactions'); loadTransactions(); }}
-            title="Ver transacciones (pagos, depósitos, OxaPay)"
-          >
-            <div className="cs-kpi-inner">
-              <div className="cs-kpi-icon" title="Pendientes">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-              </div>
-              <div className="label">Pendientes</div>
-              <div className="value">{callsLoaded ? <CountUp value={kpis.pending} /> : <span className="cs-skel cs-skel-num" />}</div>
-              <div className="hint">Clic para ver transacciones</div>
-            </div>
-          </button>
-
-          <div className="cs-kpi cs-kpi-color nd-kpi">
-            <div className="cs-kpi-inner">
-              <div className="cs-kpi-icon" title="Productos">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h16M7 7V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v2M6 7v13h12V7"/></svg>
-              </div>
-              <div className="label">Mis productos</div>
-              <div className="value"><CountUp value={1} /></div>
-              <div className="hint">Glizzy Zaza</div>
+          <div className="nd-strip-stats">
+            <button type="button" className="nd-stat" onClick={() => { setActive('cdr'); loadCalls(); }}>
+              <span className="nd-stat-k">Llamadas hoy</span>
+              <strong className="nd-stat-v">{callsLoaded ? <CountUp value={kpis.today} /> : <span className="cs-skel cs-skel-num" />}</strong>
+              <span className="nd-stat-h">Ver registro CDR</span>
+            </button>
+            <button type="button" className="nd-stat" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setActive('transactions'); loadTransactions(); }} title="Ver transacciones (pagos, depósitos, OxaPay)">
+              <span className="nd-stat-k">Pendientes</span>
+              <strong className="nd-stat-v">{callsLoaded ? <CountUp value={kpis.pending} /> : <span className="cs-skel cs-skel-num" />}</strong>
+              <span className="nd-stat-h">Ver transacciones</span>
+            </button>
+            <div className="nd-stat">
+              <span className="nd-stat-k">Mis productos</span>
+              <strong className="nd-stat-v"><CountUp value={1} /></strong>
+              <span className="nd-stat-h">Glizzy Zaza</span>
             </div>
           </div>
-
-          <button
-            type="button"
-            className="cs-kpi cs-kpi-color nd-kpi"
-            style={{ textAlign: 'left', cursor: 'pointer' }}
-            onClick={() => { setActive('billing'); loadBilling(); }}
-          >
-            <div className="cs-kpi-inner">
-              <div className="cs-kpi-icon" title="Lealtad: cada 100 USD +$10">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
-              </div>
-              <div className="label">Payment</div>
-              <div className="value"><CountUp value={kpiPaymentLoyalty} /></div>
-              <div className="hint">Cada 100 USD recargados recibes $10 de bono</div>
-            </div>
-          </button>
-        </div>
-        )}
-
-        {active === 'dashboard' && showLoyaltyCongrats && (
-          <div className="cs-card cs-loyalty">
-            <div className="cs-loyalty-title">¡Felicidades por tu lealtad!</div>
-            <div className="cs-loyalty-text">Has recibido +10% en tu balance ($10 USD). Sigue recargando y vuelve a llegar a 100 para otro bono.</div>
-          </div>
+        </section>
         )}
 
         {active === 'dashboard' && (
-          <>
-          <div className={`cs-stage${liveSessions.length ? ' is-live' : ''}${lowBalance ? ' is-low' : ''}`}>
-            <div className="cs-stage-col cs-stage-left">
+          <div className={`nd-layout${liveSessions.length ? ' is-live' : ''}${lowBalance ? ' is-low' : ''}`}>
+            <div className="nd-main">
               {liveSessions[0] && <LiveCallCard session={liveSessions[0]} ratePerMin={cdrDisplayMin} />}
-              <section className="cs-card cs-stage-card">
+
+              <section className="cs-card nd-card">
                 <div className="cs-section-head">
                   <h3>Últimas llamadas</h3>
                   <button className="cs-link-btn" type="button" onClick={() => { setActive('cdr'); loadCalls(); }}>Ver todo</button>
@@ -1962,22 +1893,23 @@ export default function Dialer({ user, token, onLogout }) {
                 {!callsLoaded ? (
                   <div className="cs-skel-rows" aria-label="Cargando llamadas"><span className="cs-skel" /><span className="cs-skel" /><span className="cs-skel" /></div>
                 ) : calls.length === 0 ? (
-                  <div className="cs-stage-empty">
+                  <div className="nd-empty">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3 5.2 2 2 0 0 1 5 3h3a2 2 0 0 1 2 1.7c.2 1 .5 2.1.9 3a2 2 0 0 1-.5 2.1L9.9 11a16 16 0 0 0 3.1 3.1l1.2-1.2a2 2 0 0 1 2.1-.5c.9.4 2 .7 3 .9A2 2 0 0 1 22 16.9Z"/></svg>
                     <p>Aún no hay llamadas.</p>
-                    <span>Cuando llames desde tu softphone aparecerán aquí.</span>
+                    <span>Cuando llames desde tu dispositivo SIP aparecerán aquí.</span>
                   </div>
                 ) : (
-                  <ul className="cs-stage-list">
-                    {calls.slice(0, 5).map((c) => {
+                  <ul className="nd-calls">
+                    {calls.slice(0, 6).map((c) => {
                       const st = String(c.status || '').toLowerCase();
                       return (
                         <li key={c.id}>
-                          <div className="cs-stage-list-main">
+                          <span className={`nd-dot ${st === 'cerrada' ? 'ok' : 'miss'}`} aria-hidden />
+                          <div className="nd-calls-main">
                             <strong>{c.phone || c.customer || '—'}</strong>
                             <span>{c.created_at ? new Date(c.created_at).toLocaleString([], { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'}</span>
                           </div>
-                          <span className={st === 'cerrada' ? 'cs-tag cs-tag-new' : 'cs-tag'}>
+                          <span className={`nd-chip ${st === 'cerrada' ? 'ok' : 'miss'}`}>
                             {st === 'cerrada' ? 'Contestada' : st === 'nueva' ? 'Sin respuesta' : (c.status || '—')}
                           </span>
                         </li>
@@ -1987,64 +1919,48 @@ export default function Dialer({ user, token, onLogout }) {
                 )}
               </section>
 
-              <section className="cs-card cs-stage-card">
-                <div className="cs-section-head">
-                  <h3>Bono de lealtad</h3>
-                  <span className="cs-stage-pill">+$10</span>
+              <section className="cs-card nd-card nd-tabs">
+                <div className="nd-tabbar" role="tablist" aria-label="Actividad">
+                  <button type="button" role="tab" aria-selected={dashTab === 'days'} className={dashTab === 'days' ? 'on' : ''} onClick={() => setDashTab('days')}>Últimos 14 días</button>
+                  <button type="button" role="tab" aria-selected={dashTab === 'today'} className={dashTab === 'today' ? 'on' : ''} onClick={() => setDashTab('today')}>Hoy</button>
                 </div>
-                <div className="cs-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Number(paymentProgress || 0))}>
-                  <span style={{ width: `${Math.min(100, Math.max(0, Number(paymentProgress || 0)))}%` }} />
+                <div className="nd-tabbody">
+                  {dashTab === 'days' ? <CallsChart token={token} /> : <DayTimeline calls={calls} loaded={callsLoaded} />}
                 </div>
-                <p className="cs-stage-note">
-                  <strong>{Number(paymentProgress || 0)}</strong> de 100 USD recargados. Al llegar a 100 recibes $10 de bono en tu balance.
-                </p>
               </section>
             </div>
 
-            <PhoneWidget token={token} balance={balance} onLiveChange={onLiveChange} />
+            <aside className="nd-side">
+              <PhoneWidget token={token} balance={balance} onLiveChange={onLiveChange} onOpenDevices={() => setActive('account-sipdevices')} />
 
-            <div className="cs-stage-col cs-stage-right">
-              <section className="cs-card cs-stage-card">
+              <section className="cs-card nd-card">
                 <div className="cs-section-head"><h3>Acciones rápidas</h3></div>
-                <div className="cs-quick">
-                  <button type="button" onClick={() => { setActive('billing'); loadBilling(); }}>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4h-4z"/></svg>
-                    Recargar saldo
-                  </button>
-                  <button type="button" onClick={() => { setActive('cdr'); loadCalls(); }}>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-                    Registro CDR
-                  </button>
-                  <button type="button" onClick={() => setActive('rates')}>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-                    Ver tarifas
-                  </button>
-                  <button type="button" onClick={() => setActive('account-sipdevices')}>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-                    Dispositivos SIP
-                  </button>
+                <div className="nd-actions">
+                  {[
+                    ['Recargar saldo', () => { setActive('billing'); loadBilling(); }, 'M21 12V7H5a2 2 0 0 1 0-4h14v4M3 5v14a2 2 0 0 0 2 2h16v-5M18 12a2 2 0 0 0 0 4h4v-4h-4z'],
+                    ['Registro CDR', () => { setActive('cdr'); loadCalls(); }, 'M4 4h16v16H4zM4 9h16M9 9v11'],
+                    ['Ver tarifas', () => setActive('rates'), 'M22 12h-4l-3 9L9 3l-3 9H2'],
+                    ['Dispositivos SIP', () => setActive('account-sipdevices'), 'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM12 18h.01'],
+                  ].map(([label, fn, path]) => (
+                    <button key={label} type="button" onClick={fn}>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={path} /></svg>
+                      <span>{label}</span>
+                      <em aria-hidden>›</em>
+                    </button>
+                  ))}
                 </div>
               </section>
 
-              <section className="cs-card cs-stage-card">
+              <section className="cs-card nd-card">
                 <div className="cs-section-head"><h3>Consultar tarifa</h3></div>
-                <form
-                  className="cs-stage-search"
-                  onSubmit={(e) => { e.preventDefault(); setActive('rates'); }}
-                >
-                  <input
-                    className="cs-field"
-                    value={ratesQ}
-                    onChange={(e) => setRatesQ(e.target.value)}
-                    placeholder="País, prefijo o destino…"
-                    aria-label="Buscar tarifa"
-                  />
+                <form className="cs-stage-search" onSubmit={(e) => { e.preventDefault(); setActive('rates'); }}>
+                  <input className="cs-field" value={ratesQ} onChange={(e) => setRatesQ(e.target.value)} placeholder="País, prefijo o destino…" aria-label="Buscar tarifa" />
                   <button className="cs-btn cs-btn-primary" type="submit">Buscar</button>
                 </form>
                 <p className="cs-stage-note">Precio por minuto según el destino. Se cobra por segundo exacto.</p>
               </section>
 
-              <section className="cs-card cs-stage-card">
+              <section className="cs-card nd-card">
                 <div className="cs-section-head"><h3>Tu cuenta</h3></div>
                 <dl className="cs-stage-facts">
                   <div><dt>Usuario</dt><dd>{user?.username}</dd></div>
@@ -2052,14 +1968,8 @@ export default function Dialer({ user, token, onLogout }) {
                   <div><dt>Llamadas hoy</dt><dd>{kpis.today}</dd></div>
                 </dl>
               </section>
-            </div>
+            </aside>
           </div>
-
-          <div className="cs-insights">
-            <CallsChart token={token} />
-            <DayTimeline calls={calls} loaded={callsLoaded} />
-          </div>
-          </>
         )}
 
         {active === 'transactions' && (
