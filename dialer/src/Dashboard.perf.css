@@ -1,0 +1,98 @@
+/* ═══════════════════════════════════════════════════════════
+   RENDIMIENTO — misma apariencia, mucho menos trabajo de GPU.
+   · Sin desenfoque en vivo (backdrop-filter): se sustituye por cristal oscuro más opaco.
+   · Fondo en una capa fija con la imagen ya oscurecida (sin filter ni attachment:fixed).
+   · Se retira el resplandor rojo animado de CallShip (blur(55px) a pantalla completa).
+═══════════════════════════════════════════════════════════ */
+body::before { display: none !important; }
+
+.cs-shell::before {
+  position: fixed !important; inset: 0 !important;
+  background:
+    linear-gradient(100deg, rgba(3,6,9,0.74) 0%, rgba(4,8,12,0.58) 38%, rgba(5,9,14,0.46) 70%, rgba(5,10,15,0.40) 100%),
+    radial-gradient(ellipse 70% 60% at 80% 14%, rgba(255,0,0,0.14), transparent 60%),
+    url('/dashboard-bg-d.webp') 50% 50% / cover no-repeat scroll !important;
+  background-attachment: scroll !important;
+  filter: none !important;
+  transform: translateZ(0); will-change: transform; contain: strict;
+}
+
+.cs-shell, .cs-shell * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+.cs-card { background: rgba(8,12,18,0.90) !important; }
+.cs-sidebar { background: rgba(6,10,15,0.92) !important; }
+.cs-page-head, .cs-account-btn, .cs-live-chip { background-color: rgba(10,16,22,0.72) !important; }
+.nd-strip { background: linear-gradient(180deg, rgba(7,14,16,0.93), rgba(5,10,12,0.95)); }
+.nd-console { background: linear-gradient(180deg, rgba(8,16,12,0.92), rgba(5,10,10,0.94)); }
+
+/* Capas propias para lo que se anima o desplaza, sin tocar el resto */
+.nd-wave span, .cs-logo-img, .cs-live-dot::after { will-change: transform, opacity; }
+.nd-side { contain: layout style; }
+
+/* ═══ RESPONSIVE (mismo diseño, distinto acomodo) ═══ */
+.nd-burger, .nd-scrim { display: none; }
+
+/* Tablet y escritorio: la barra lateral siempre a la vista al desplazarse */
+@media (min-width: 701px) {
+  .cs-sidebar { position: sticky !important; top: 0; height: 100vh; height: 100dvh; align-self: start; }
+}
+
+/* Celular: la barra lateral pasa a menú deslizable */
+@media (max-width: 700px) {
+  .cs-shell { grid-template-columns: minmax(0, 1fr) !important; }
+  .cs-main { padding: 0 14px 28px !important; }
+  .cs-sidebar {
+    position: fixed !important; top: 0; left: 0; bottom: 0; width: min(78vw, 300px) !important; height: 100dvh; z-index: 120;
+    transform: translateX(-102%); transition: transform .28s cubic-bezier(.22,1,.36,1); overflow-y: auto !important;
+    box-shadow: none; padding-top: calc(12px + env(safe-area-inset-top)) !important; padding-bottom: calc(12px + env(safe-area-inset-bottom)) !important;
+  }
+  .nav-open .cs-sidebar { transform: none; box-shadow: 18px 0 60px rgba(0,0,0,0.6); }
+  .cs-rail-group { width: auto !important; }
+  .cs-rail-item .cs-nav-label { font-size: 14px !important; }
+  .cs-rail-item { min-height: 44px; }
+  .nd-scrim { display: block; position: fixed; inset: 0; z-index: 110; border: 0; padding: 0; background: rgba(0,0,0,0.55); opacity: 0; pointer-events: none; transition: opacity .25s ease; }
+  .nav-open .nd-scrim { opacity: 1; pointer-events: auto; }
+  .nd-burger {
+    display: inline-flex; flex-direction: column; justify-content: center; gap: 4px; width: 44px; height: 44px; padding: 0 12px; flex: none;
+    border-radius: 14px; border: 1px solid rgba(255,255,255,0.18); background: rgba(10,16,22,0.78); cursor: pointer;
+  }
+  .nd-burger span { display: block; height: 2px; border-radius: 2px; background: #fff; }
+  .cs-topbar { flex-wrap: nowrap !important; gap: 10px; padding: calc(12px + env(safe-area-inset-top)) 0 4px !important; }
+  .cs-topbar .cs-user { margin-left: auto; gap: 8px !important; min-width: 0; }
+  .cs-live-chip { display: none; }
+  .cs-account-btn { padding: 8px 12px !important; font-size: 13px; }
+  .nd-lowbal { top: calc(10px + env(safe-area-inset-top)); }
+  .nd-music.is-app { left: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); }
+  .nd-strip-v { font-size: 44px; }
+  .nd-card { padding: 16px; }
+  .cs-page-title { font-size: 22px; }
+}
+@media (max-width: 380px) {
+  .cs-main { padding: 0 10px 24px !important; }
+  .cs-account-btn { font-size: 0; gap: 0; }
+  .cs-account-btn .cs-account-avatar { margin: 0; }
+  .cs-account-btn > svg:last-child { display: none; }
+}
+
+/* Pantallas muy grandes: el contenido no se estira sin fin */
+@media (min-width: 2200px) {
+  .cs-main { max-width: 2000px; margin-inline: auto; width: 100%; }
+}
+/* Pantallas bajas (laptops chicas, móvil horizontal) */
+@media (max-height: 560px) and (min-width: 701px) {
+  .cs-sidebar { overflow-y: auto !important; }
+}
+/* Pantallas táctiles: sin efectos de hover pegados y toques cómodos */
+@media (hover: none) {
+  .nd-brand-btn:hover img { transform: scaleX(1.14); }
+  button.nd-stat:hover, .nd-actions button:hover { background: inherit; }
+  .nd-actions button { min-height: 48px; }
+}
+
+.nd-card .cs-section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: nowrap; }
+@media (max-width: 700px) { .cs-sidebar { background: rgb(6,10,15) !important; } }
+.nd-layout .nd-card, .nd-layout .nd-card * { text-align: left; }
+.nd-layout .nd-console-idle, .nd-layout .nd-console-idle *, .nd-layout .nd-empty, .nd-layout .nd-empty * { text-align: center; }
+.nd-layout .nd-card .cs-section-head { flex-direction: row !important; align-items: center !important; justify-content: space-between !important; }
+.nd-layout .nd-card .cs-section-head .cs-link-btn { width: auto; }
+.nd-layout .nd-card .cs-stage-facts dd { text-align: right; }

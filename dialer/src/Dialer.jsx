@@ -74,6 +74,8 @@ export default function Dialer({ user, token, onLogout }) {
   const [statusFilter, setStatusFilter] = useState('all');
   const [savingId, setSavingId] = useState(null);
   const [active, setActive] = useState('dashboard');
+  const [navOpen, setNavOpen] = useState(false);
+  useEffect(() => { setNavOpen(false); }, [active]);
   const [products, setProducts] = useState([]);
   const [rates, setRates] = useState([]);
   const [ratesQ, setRatesQ] = useState('');
@@ -1674,8 +1676,9 @@ export default function Dialer({ user, token, onLogout }) {
       } : undefined}
     >
       <ToastHost />
-      <div className="cs-shell">
-      <aside className="cs-sidebar">
+      <div className={`cs-shell${navOpen ? ' nav-open' : ''}`}>
+      <button type="button" className="nd-scrim" aria-label="Cerrar menú" tabIndex={navOpen ? 0 : -1} onClick={() => setNavOpen(false)} />
+      <aside className="cs-sidebar" id="nd-sidebar">
         <div className="cs-brand" title="Glizzy Zaza">
           <div className="cs-logo">
             <img src="/logo.png" alt="Glizzy Zaza" className="cs-logo-img" />
@@ -1775,6 +1778,9 @@ export default function Dialer({ user, token, onLogout }) {
         </div>
       )}
         <div className="cs-topbar">
+          <button type="button" className="nd-burger" aria-label="Abrir menú" aria-expanded={navOpen} aria-controls="nd-sidebar" onClick={() => setNavOpen((o) => !o)}>
+            <span /><span /><span />
+          </button>
           <div className="nd-brand">
             <button type="button" className="nd-brand-btn" onClick={() => setActive('dashboard')} aria-label="Glizzy Zaza — ir al inicio">
               <img src="/brand-title.webp" alt="Glizzy Zaza" draggable="false" />

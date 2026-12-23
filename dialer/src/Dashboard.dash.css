@@ -99,8 +99,11 @@ button.nd-stat:hover { background: rgba(255,255,255,0.05); }
   .nd-strip-bal { border-right: 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
 }
 @media (max-width: 640px) {
-  .nd-strip-stats { grid-template-columns: 1fr; }
-  .nd-stat { border-left: 0; border-top: 1px solid rgba(255,255,255,0.07); }
+  .nd-strip-stats { border-top: 1px solid rgba(255,255,255,0.08); }
+  .nd-stat { padding: 14px 12px; gap: 4px; }
+  .nd-stat-k { font-size: 10px; letter-spacing: .06em; }
+  .nd-stat-v { font-size: 26px; }
+  .nd-stat-h { display: none; }
   .nd-side { grid-template-columns: 1fr; }
 }
 
@@ -108,7 +111,8 @@ button.nd-stat:hover { background: rgba(255,255,255,0.05); }
 .nd-brand { flex: 1; min-width: 0; display: flex; justify-content: center; }
 .nd-brand-btn { all: unset; cursor: pointer; display: block; line-height: 0; border-radius: 12px; }
 .nd-brand-btn:focus-visible { outline: 2px solid var(--nd-a); outline-offset: 4px; }
-.nd-brand-btn img { height: 64px; width: auto; display: block; filter: drop-shadow(0 4px 14px rgba(0,0,0,0.55)); transition: transform .25s ease; user-select: none; }
-.nd-brand-btn:hover img { transform: scale(1.04); }
-@media (max-width: 900px) { .nd-brand-btn img { height: 42px; } }
+.nd-brand-btn img { height: 96px; width: auto; display: block; transform: scaleX(1.14); transform-origin: center; filter: drop-shadow(0 4px 14px rgba(0,0,0,0.55)); transition: transform .25s ease; user-select: none; }
+.nd-brand-btn:hover img { transform: scaleX(1.14) scale(1.04); }
+@media (max-width: 900px) { .nd-brand-btn img { height: 68px; } }
+@media (max-width: 700px) { .nd-brand-btn img { height: 52px; } }
 @media (max-width: 560px) { .nd-brand { display: none; } }

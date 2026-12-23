@@ -316,8 +316,10 @@ export default function PhoneWidget({ token, balance, onLiveChange, onOpenDevice
 
   useEffect(() => {
     fetch_();
-    const t = setInterval(fetch_, 3000);
-    return () => clearInterval(t);
+    const t = setInterval(() => { if (document.visibilityState === 'visible') fetch_(); }, 3000);
+    const onVis = () => { if (document.visibilityState === 'visible') fetch_(); };
+    document.addEventListener('visibilitychange', onVis);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', onVis); };
   }, [fetch_]);
 
   useEffect(() => {
