@@ -1775,7 +1775,11 @@ export default function Dialer({ user, token, onLogout }) {
         </div>
       )}
         <div className="cs-topbar">
-          <div style={{ flex: 1, minWidth: 0 }} />
+          <div className="nd-brand">
+            <button type="button" className="nd-brand-btn" onClick={() => setActive('dashboard')} aria-label="Glizzy Zaza — ir al inicio">
+              <img src="/brand-title.webp" alt="Glizzy Zaza" draggable="false" />
+            </button>
+          </div>
           <div className="cs-user" style={{ display: 'flex', alignItems: 'center', gap: 12, position: 'relative', flexShrink: 0 }}>
             <span className="cs-live-chip"><span className="cs-live-dot" />En vivo</span>
             <button

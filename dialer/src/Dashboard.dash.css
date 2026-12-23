@@ -103,3 +103,12 @@ button.nd-stat:hover { background: rgba(255,255,255,0.05); }
   .nd-stat { border-left: 0; border-top: 1px solid rgba(255,255,255,0.07); }
   .nd-side { grid-template-columns: 1fr; }
 }
+
+/* ── Marca en la barra superior ── */
+.nd-brand { flex: 1; min-width: 0; display: flex; justify-content: center; }
+.nd-brand-btn { all: unset; cursor: pointer; display: block; line-height: 0; border-radius: 12px; }
+.nd-brand-btn:focus-visible { outline: 2px solid var(--nd-a); outline-offset: 4px; }
+.nd-brand-btn img { height: 64px; width: auto; display: block; filter: drop-shadow(0 4px 14px rgba(0,0,0,0.55)); transition: transform .25s ease; user-select: none; }
+.nd-brand-btn:hover img { transform: scale(1.04); }
+@media (max-width: 900px) { .nd-brand-btn img { height: 42px; } }
+@media (max-width: 560px) { .nd-brand { display: none; } }
