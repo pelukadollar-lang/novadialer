@@ -232,9 +232,9 @@ function Wordmark() {
       <span className="lg-mark-logo">
         <img src="/logo.png" alt="" className="lg-mark-img" width="48" height="48" />
       </span>
-      <span className="lg-mark-name" aria-label="NovaDialer">
-        <PopChars text="Nova" start={0} step={34} />
-        <span className="lg-mark-ship"><PopChars text="Dialer" start={0} step={34} offset={4} /></span>
+      <span className="lg-mark-name" aria-label="Glizzy Zaza">
+        <PopChars text="Glizzy " start={0} step={34} />
+        <span className="lg-mark-ship"><PopChars text="Zaza" start={0} step={34} offset={4} /></span>
       </span>
     </span>
   );
@@ -422,7 +422,7 @@ export default function LoginClassic({ onLogin }) {
 
   const formTitle = showMainForm ? 'Sign in' : backupStep === 'password' ? 'Set a new password' : 'Recover your account';
   const formSub = showMainForm
-    ? 'Use the username and password of your NovaDialer account.'
+    ? 'Use the username and password of your Glizzy Zaza account.'
     : backupStep === 'password' ? 'At least 6 characters. You’ll sign in with it next.' : 'Enter your username and the 25-character backup code you saved. It is case-sensitive.';
   const btnLabel = submitting
     ? (isForgot ? 'Verifying…' : 'Signing in…')

@@ -6,7 +6,7 @@ import CanvasBillsBackground from './CanvasBillsBackground';
 import { API } from './api';
 import MusicPlayer from './MusicPlayer';
 
-const DIALER_TITLE = 'NovaDialer';
+const DIALER_TITLE = 'Glizzy Zaza';
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -130,7 +130,7 @@ export default function App() {
           <div className="cs-login-head">
             <div className="cs-logo" />
             <div>
-              <h1>NovaDialer</h1>
+              <h1>Glizzy Zaza</h1>
               <p className="cs-login-sub">Servidor no disponible</p>
             </div>
           </div>
@@ -162,7 +162,7 @@ export default function App() {
           <div className="cs-login-head">
             <div className="cs-logo" />
             <div>
-              <h1>NovaDialer</h1>
+              <h1>Glizzy Zaza</h1>
               <p className="cs-login-sub">Sesión inválida</p>
             </div>
           </div>

@@ -35,7 +35,7 @@ function formatCdrBillingReason(c, displayPerMin, chargePerMin, isAdmin) {
 
 const PAGE_TITLES = {
   'dashboard': ['Dashboard', 'Así va tu cuenta hoy.'],
-  'products': ['Productos', 'Lo que tienes activo en NovaDialer.'],
+  'products': ['Productos', 'Lo que tienes activo en Glizzy Zaza.'],
   'calls': ['Llamadas', 'Tus llamadas recientes y sus notas.'],
   'cdr': ['Registro CDR', 'Detalle de cada llamada y su cobro.'],
   'rates': ['Tarifas', 'Precio por minuto según el destino.'],
@@ -1689,9 +1689,9 @@ export default function Dialer({ user, token, onLogout }) {
       <ToastHost />
       <div className="cs-shell">
       <aside className="cs-sidebar">
-        <div className="cs-brand" title="NovaDialer">
+        <div className="cs-brand" title="Glizzy Zaza">
           <div className="cs-logo">
-            <img src="/logo.png" alt="NovaDialer" className="cs-logo-img" />
+            <img src="/logo.png" alt="Glizzy Zaza" className="cs-logo-img" />
           </div>
         </div>
         {(() => {
@@ -1920,7 +1920,7 @@ export default function Dialer({ user, token, onLogout }) {
               </div>
               <div className="label">Mis productos</div>
               <div className="value"><CountUp value={1} /></div>
-              <div className="hint">NovaDialer</div>
+              <div className="hint">Glizzy Zaza</div>
             </div>
           </div>
 
@@ -2240,7 +2240,7 @@ export default function Dialer({ user, token, onLogout }) {
                     const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
                     const a = document.createElement('a');
                     a.href = URL.createObjectURL(blob);
-                    a.download = `novadialer-cdr-${new Date().toISOString().slice(0, 10)}.csv`;
+                    a.download = `glizzyzaza-cdr-${new Date().toISOString().slice(0, 10)}.csv`;
                     a.click();
                     URL.revokeObjectURL(a.href);
                   }}
@@ -2356,7 +2356,7 @@ export default function Dialer({ user, token, onLogout }) {
                 </tr>
               </thead>
               <tbody>
-                {(products.length ? products : [{ id: 'demo', name: 'NovaDialer', category: 'Dialer', price_usd: 0, setup_fee_usd: 0, bill_type: 'subscription', bill_days: 30, status: 'active' }]).map((p) => (
+                {(products.length ? products : [{ id: 'demo', name: 'Glizzy Zaza', category: 'Dialer', price_usd: 0, setup_fee_usd: 0, bill_type: 'subscription', bill_days: 30, status: 'active' }]).map((p) => (
                   <tr key={p.id}>
                     <td><strong>{p.name}</strong></td>
                     <td>{p.category || '—'}</td>
@@ -3124,7 +3124,7 @@ export default function Dialer({ user, token, onLogout }) {
                 <button className="cs-link-btn" type="button" onClick={loadAdminOxapayInvoices}>Refrescar</button>
               </div>
               <p className="cs-muted" style={{ marginBottom: 12, fontSize: 12 }}>
-                <strong>En saldo</strong> = NovaDialer ya registró el pago y sumó al balance. Si en OxaPay figura cobrado y aquí sigue <strong>No</strong>, revisa el webhook; puedes <strong>Acreditar</strong> tras verificar en el panel de OxaPay (no duplica si ya estaba acreditado).
+                <strong>En saldo</strong> = Glizzy Zaza ya registró el pago y sumó al balance. Si en OxaPay figura cobrado y aquí sigue <strong>No</strong>, revisa el webhook; puedes <strong>Acreditar</strong> tras verificar en el panel de OxaPay (no duplica si ya estaba acreditado).
               </p>
               {adminOxapayInvoices.length === 0 ? (
                 <p className="cs-muted">No hay invoices recientes.</p>
@@ -3731,7 +3731,7 @@ export default function Dialer({ user, token, onLogout }) {
                             value={sipEdit.sip_server}
                             onChange={(e) => setSipEdit((p) => ({ ...p, sip_server: e.target.value }))}
                             readOnly={!!(settings?.sip?.defaultServer)}
-                            placeholder="Ej. novadialer.com"
+                            placeholder="Ej. tudominio.com"
                             title={settings?.sip?.defaultServer ? 'Servidor configurado por el sistema (tu dominio)' : ''}
                           />
                         ), settings?.sip?.defaultServer ? 'Úsalo en MicroSIP como SIP Server y Domain.' : '')}

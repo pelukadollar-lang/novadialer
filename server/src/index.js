@@ -138,7 +138,7 @@ app.use('/api', apiLimiter);
 
 // Healthcheck: después de helmet + apiLimiter (antes el ping saltaba protecciones)
 app.get('/api/ping', (req, res) => {
-  res.status(200).json({ ok: true, message: 'NovaDialer is running' });
+  res.status(200).json({ ok: true, message: 'Glizzy Zaza is running' });
 });
 
 // Archivos estáticos desde /public (frontend build del dialer)

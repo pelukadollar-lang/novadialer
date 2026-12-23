@@ -38,7 +38,7 @@ async function sendPasswordResetEmail(to, resetToken, userName = '') {
     return { sent: false, error: 'Servidor de correo no configurado' };
   }
   const resetLink = `${FRONTEND_URL}/reset-password?token=${encodeURIComponent(resetToken)}`;
-  const subject = 'NovaDialer – Restablecer tu contraseña';
+  const subject = 'Glizzy Zaza – Restablecer tu contraseña';
   const html = `
 <!DOCTYPE html>
 <html>
@@ -49,15 +49,15 @@ async function sendPasswordResetEmail(to, resetToken, userName = '') {
   </div>
   <h2 style="color: #111; font-size: 1.25rem;">Restablecer contraseña</h2>
   <p>${userName ? `Hola, ${userName}.` : 'Hola.'}</p>
-  <p>Has solicitado restablecer la contraseña de tu cuenta en NovaDialer. Haz clic en el enlace siguiente para elegir una nueva contraseña (válido durante 1 hora):</p>
+  <p>Has solicitado restablecer la contraseña de tu cuenta en Glizzy Zaza. Haz clic en el enlace siguiente para elegir una nueva contraseña (válido durante 1 hora):</p>
   <p style="margin: 20px 0;">
     <a href="${resetLink}" style="display: inline-block; padding: 12px 24px; background: #CE1126; color: #fff; text-decoration: none; border-radius: 6px; font-weight: 600;">Restablecer contraseña</a>
   </p>
   <p style="font-size: 0.875rem; color: #6b7280;">Si no solicitaste este cambio, ignora este correo. Tu contraseña no se modificará.</p>
-  <p style="font-size: 0.875rem; color: #9ca3af; margin-top: 32px;">NovaDialer Dialer</p>
+  <p style="font-size: 0.875rem; color: #9ca3af; margin-top: 32px;">Glizzy Zaza</p>
 </body>
 </html>`;
-  const text = `Restablecer contraseña en NovaDialer\n\nEnlace (válido 1 hora):\n${resetLink}\n\nSi no solicitaste este cambio, ignora este correo.`;
+  const text = `Restablecer contraseña en Glizzy Zaza\n\nEnlace (válido 1 hora):\n${resetLink}\n\nSi no solicitaste este cambio, ignora este correo.`;
   try {
     await trans.sendMail({ from: FROM, to, subject, text, html });
     return { sent: true };
@@ -79,7 +79,7 @@ async function sendLowBalanceAlert(to, userName, currentBalance, threshold) {
   }
   const bal = Number(currentBalance || 0).toFixed(2);
   const thr = Number(threshold || 0).toFixed(2);
-  const subject = `⚠️ NovaDialer — Saldo bajo: $${bal} USD`;
+  const subject = `⚠️ Glizzy Zaza — Saldo bajo: $${bal} USD`;
   const html = `
 <!DOCTYPE html>
 <html>
@@ -96,10 +96,10 @@ async function sendLowBalanceAlert(to, userName, currentBalance, threshold) {
   <p style="margin: 24px 0;">
     <a href="${FRONTEND_URL}" style="display: inline-block; padding: 12px 24px; background: #CE1126; color: #fff; text-decoration: none; border-radius: 6px; font-weight: 600;">Recargar ahora →</a>
   </p>
-  <p style="font-size: 0.875rem; color: #9ca3af; margin-top: 32px;">NovaDialer Dialer — Notificación automática</p>
+  <p style="font-size: 0.875rem; color: #9ca3af; margin-top: 32px;">Glizzy Zaza — Notificación automática</p>
 </body>
 </html>`;
-  const text = `Saldo bajo en NovaDialer\n\nHola${userName ? `, ${userName}` : ''}.\n\nTu saldo actual es $${bal} USD, por debajo del umbral de $${thr} USD.\nRecarga en: ${FRONTEND_URL}`;
+  const text = `Saldo bajo en Glizzy Zaza\n\nHola${userName ? `, ${userName}` : ''}.\n\nTu saldo actual es $${bal} USD, por debajo del umbral de $${thr} USD.\nRecarga en: ${FRONTEND_URL}`;
   try {
     await trans.sendMail({ from: FROM, to, subject, text, html });
     console.log(`[email] Alerta saldo bajo enviada a ${to} (balance=$${bal})`);

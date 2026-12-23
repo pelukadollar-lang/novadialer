@@ -88,7 +88,7 @@
 /* ═══ Pantalla de candado — contenedor ═══ */
 .lk-root{ position:fixed; inset:0; overflow:hidden; background:#000; color:#fff; font-family:'Bricolage Grotesque',system-ui,sans-serif; z-index:1; }
 .lk-root *{ box-sizing:border-box; }
-.lk-bg{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 15%; }
+.lk-bg{ position:absolute; inset:auto; left:0; top:calc(50% - 17vh); translate:0 -50%; width:100%; height:auto; min-width:100%; display:block; }
 .lk-brandbar{ position:absolute; top:28px; left:36px; z-index:2; font-size:20px; font-weight:700; color:#fff; text-shadow:0 2px 12px rgba(0,0,0,0.8); }
 .lk-net{ position:absolute; top:28px; right:36px; display:flex; align-items:center; gap:8px; padding:7px 14px; border-radius:999px; background:rgba(0,0,0,0.45); backdrop-filter:blur(6px); border:1px solid rgba(255,255,255,0.12); font-size:13px; color:#e4e4e7; z-index:2; }
 .lk-net i{ width:8px; height:8px; border-radius:50%; background:#34d399; }
@@ -152,3 +152,5 @@
 .lk-engaged .lk-user{ filter:blur(2.5px); opacity:.5; }
 
 @keyframes lk-shackle-close { 0% { transform: translateY(-2px) rotate(-12deg); } 85% { transform: translateY(-1px) rotate(-3deg); } 100% { transform: translateY(0) rotate(0deg); } }
+
+.lk-form { top: calc(50% + 14vh); }

@@ -12,7 +12,7 @@ const LOG_POOL = [
   ['> init secure_handshake --proto=tls1.3', 'c'], ['[ OK ] ECDHE-X25519 key exchange', 'g'], ['> hash(combo) :: sha256 x 210000', 'c'], ['[ OK ] digest 9f3a..c71e :: MATCH', 'g'],
   ['> fingerprint device :: 4F:9A:1C:E0:77', 'c'], ['[ OK ] dispositivo reconocido', 'g'], ['> firewall L7 :: ARMED', 'c'], ['[WARN] 3 sondas externas bloqueadas', 'a'],
   ['> deep packet inspection ...', 'c'], ['[WARN] IP 185.220.x.x en lista negra :: DROP', 'a'], ['[ OK ] 0 intrusiones activas', 'g'], ['> tunnel AES-256-GCM :: negotiating', 'c'],
-  ['[ OK ] canal cifrado establecido', 'g'], ['> verify cert chain :: novadialer CA', 'c'], ['[ OK ] certificado válido', 'g'], ['> integrity /kernel /sip /billing', 'c'],
+  ['[ OK ] canal cifrado establecido', 'g'], ['> verify cert chain :: glizzyzaza CA', 'c'], ['[ OK ] certificado válido', 'g'], ['> integrity /kernel /sip /billing', 'c'],
   ['[ OK ] checksum 0xA7F3C21B', 'g'], ['> sign session token :: ed25519', 'c'], ['[ OK ] token firmado', 'g'], ['> unlocking vault ...', 'c'],
 ];
 const STATUS_TEXTS = ['Descifrando combinación…', 'Validando credenciales…', 'Huella del dispositivo…', 'Neutralizando amenazas…', 'Sellando canal cifrado…', 'Acceso concedido'];
@@ -330,10 +330,9 @@ export default function LockLogin({ onLogin, onClassic }) {
 
   return (
     <div className={`lk-root${engaged && phase === 'idle' ? ' lk-engaged' : ''}`} onPointerDown={() => snd.ensure()}>
-      <img className="lk-bg" src="/login-bg.jpg" alt="" />
+      <img className="lk-bg" src="/login-bg.webp" alt="" />
       <div className="lk-dim" aria-hidden />
 
-      <div className="lk-brandbar">Nova<span className="lk-brand-grad">Dialer</span></div>
 
       <form className={`lk-form${shake ? ' lk-shake' : ''}`} onSubmit={onEnter} noValidate>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" aria-hidden="true" style={{ filter: 'drop-shadow(0 1px 3px rgba(0,0,0,0.9))' }}>

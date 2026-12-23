@@ -161,7 +161,7 @@ function LockScreen({ balance }) {
       </div>
       {balance !== undefined && balance !== null && (
         <div className="cs-phone-lock-card">
-          <span className="cs-phone-lock-card-label">NovaDialer · Balance</span>
+          <span className="cs-phone-lock-card-label">Glizzy Zaza · Balance</span>
           <span className="cs-phone-lock-card-value">${Number(balance || 0).toFixed(2)}</span>
         </div>
       )}

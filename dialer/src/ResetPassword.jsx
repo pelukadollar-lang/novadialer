@@ -65,7 +65,7 @@ export default function ResetPassword({ token: tokenProp, onDone }) {
           <div className="cs-login-clip">
             <div className="cs-login-hero-top">
               <div className="title cs-login-title">
-                <span className="cs-brand-azul">Nova</span><span className="cs-brand-rojo">Dialer</span>
+                <span className="cs-brand-azul">Glizzy </span><span className="cs-brand-rojo">Zaza</span>
               </div>
               <div className="subtitle">Contraseña actualizada</div>
             </div>
@@ -92,9 +92,9 @@ export default function ResetPassword({ token: tokenProp, onDone }) {
         <div className="cs-login-badge" />
         <div className="cs-login-clip">
           <div className="cs-login-hero-top">
-            <div className="kicker">NovaDialer</div>
+            <div className="kicker">Glizzy Zaza</div>
             <div className="title cs-login-title">
-              <span className="cs-brand-azul">Nova</span><span className="cs-brand-rojo">Dialer</span>
+              <span className="cs-brand-azul">Glizzy </span><span className="cs-brand-rojo">Zaza</span>
             </div>
             <div className="subtitle">Nueva contraseña</div>
           </div>

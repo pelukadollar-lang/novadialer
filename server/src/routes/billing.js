@@ -104,7 +104,7 @@ router.post('/oxapay/invoice', async (req, res) => {
       callback_url: callbackUrl,
       return_url: returnUrl,
       order_id: orderId,
-      description: `NovaDialer TopUp $${amount.toFixed(2)}`,
+      description: `Glizzy Zaza TopUp $${amount.toFixed(2)}`,
       sandbox,
     };
 
