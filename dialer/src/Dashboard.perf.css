@@ -96,3 +96,6 @@ body::before { display: none !important; }
 .nd-layout .nd-card .cs-section-head { flex-direction: row !important; align-items: center !important; justify-content: space-between !important; }
 .nd-layout .nd-card .cs-section-head .cs-link-btn { width: auto; }
 .nd-layout .nd-card .cs-stage-facts dd { text-align: right; }
+
+.nd-sip-limit { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; font-size: 13px; font-weight: 700;
+  color: #86efac; background: rgba(134,239,172,0.10); border: 1px solid rgba(134,239,172,0.4); cursor: help; }

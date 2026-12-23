@@ -3444,6 +3444,7 @@ export default function Dialer({ user, token, onLogout }) {
           const activeCount = (sipDevices || []).filter((d) => !(d.status === 0 || d.status === '0')).length;
           const selectedCount = Object.keys(sipSelected).filter((k) => sipSelected[k]).length;
           const openCreate = () => {
+            if ((sipDevices || []).length >= 1) { setAccountMsg('Tu cuenta ya tiene su dispositivo SIP. Solo se permite 1 por cuenta.'); return; }
             setAccountMsg('');
             const owner = user?.username || '';
             setSipEditing(null);
@@ -3551,7 +3552,14 @@ export default function Dialer({ user, token, onLogout }) {
 
               <div className="cs-dev-toolbar">
                 <div className="cs-dev-actions">
-                  <button type="button" className="cs-btn cs-btn-primary" onClick={openCreate}>+ Nuevo dispositivo</button>
+                  {(sipDevices || []).length === 0 ? (
+                    <button type="button" className="cs-btn cs-btn-primary" onClick={openCreate}>+ Nuevo dispositivo</button>
+                  ) : (
+                    <span className="nd-sip-limit" title="Cada cuenta tiene un único dispositivo SIP para que un mismo login no se comparta entre varias personas.">
+                      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                      1 dispositivo por cuenta
+                    </span>
+                  )}
                   <button type="button" className="cs-btn cs-btn-danger" disabled={selectedCount === 0} onClick={deleteSelected}>
                     Eliminar{selectedCount ? ` (${selectedCount})` : ''}
                   </button>

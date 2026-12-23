@@ -51,6 +51,19 @@ router.post('/', async (req, res) => {
   const effectiveServer = (sip_server && String(sip_server).trim()) || DEFAULT_SIP_SERVER || null;
   try {
     const username = usernameStr;
+    // El usuario SIP identifica la línea en Asterisk: no puede repetirse entre cuentas.
+    const dup = await db.pool.query(
+      'SELECT 1 FROM sip_devices WHERE LOWER(sip_username) = LOWER($1) AND user_id <> $2 LIMIT 1',
+      [username, req.user.userId]
+    );
+    if (dup.rows.length) {
+      return res.status(409).json({ ok: false, error: 'Ese usuario SIP ya está en uso. Elige otro.', code: 'SIP_USERNAME_TAKEN' });
+    }
+    // Máximo 1 dispositivo por cuenta.
+    const LIMIT_MSG = { ok: false, error: 'Tu cuenta ya tiene su dispositivo SIP. Solo se permite 1 por cuenta.', code: 'SIP_DEVICE_LIMIT' };
+    const have = await db.pool.query('SELECT id FROM sip_devices WHERE user_id = $1 LIMIT 1', [req.user.userId]);
+    if (have.rows.length) return res.status(409).json(LIMIT_MSG);
+
     const r = await db.pool.query(
       `INSERT INTO sip_devices (user_id, name, sip_username, sip_server, sip_password, caller_name, caller_number, voicemail, status, modified_at)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, CURRENT_TIMESTAMP)
@@ -67,6 +80,13 @@ router.post('/', async (req, res) => {
         status == null ? 1 : (status ? 1 : 0),
       ]
     );
+    // Anti-carrera: si dos peticiones pasaron la comprobación a la vez, solo se queda el dispositivo más antiguo.
+    const mine = r.rows[0] && r.rows[0].id;
+    const firstRow = await db.pool.query('SELECT id FROM sip_devices WHERE user_id = $1 ORDER BY id ASC LIMIT 1', [req.user.userId]);
+    if (mine && firstRow.rows.length && Number(firstRow.rows[0].id) !== Number(mine)) {
+      await db.pool.query('DELETE FROM sip_devices WHERE id = $1 AND user_id = $2', [mine, req.user.userId]);
+      return res.status(409).json(LIMIT_MSG);
+    }
     syncToAsterisk().catch(() => {});
     res.status(201).json({ ok: true, device: maskDevice(r.rows[0]) });
   } catch (err) {
@@ -87,6 +107,13 @@ router.put('/:id', async (req, res) => {
   try {
     const existing = await db.pool.query('SELECT id, sip_password FROM sip_devices WHERE id = $1 AND user_id = $2', [id, req.user.userId]);
     if (existing.rows.length === 0) return res.status(404).json({ ok: false, error: 'Dispositivo no encontrado' });
+    if (sip_username && String(sip_username).trim()) {
+      const dup = await db.pool.query(
+        'SELECT 1 FROM sip_devices WHERE LOWER(sip_username) = LOWER($1) AND user_id <> $2 LIMIT 1',
+        [String(sip_username).trim(), req.user.userId]
+      );
+      if (dup.rows.length) return res.status(409).json({ ok: false, error: 'Ese usuario SIP ya está en uso. Elige otro.', code: 'SIP_USERNAME_TAKEN' });
+    }
     const passwordToSet = newPassword !== null ? newPassword : existing.rows[0].sip_password;
 
     const r = await db.pool.query(
